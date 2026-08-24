@@ -24,7 +24,10 @@ dependencies = [
 # so this is required for final reporting -- see docs/DATA.md for the install.
 metrics = ["pesq>=0.0.4"]
 deploy = ["onnx>=1.15", "onnxruntime>=1.17"]
-demo = ["sounddevice>=0.4.6"]
+# sounddevice: live mic loop. matplotlib: render_demo.py spectrogram figures --
+# the listening/looking test, which is the only thing that catches artefacts
+# that PESQ and STOI cannot hear.
+demo = ["sounddevice>=0.4.6", "matplotlib>=3.7"]
 dev = ["pytest>=7.4"]
 
 [tool.setuptools.packages.find]

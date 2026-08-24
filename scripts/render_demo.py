@@ -21,7 +21,12 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-import matplotlib
+try:
+    import matplotlib
+except ImportError:  # optional dep -- a bare traceback here is unhelpful
+    raise SystemExit(
+        "matplotlib is required for the spectrogram figures.  Install it with:  pip install matplotlib     (it is in the 'demo' extra: pip install -e \".[demo]\")"
+    )
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
