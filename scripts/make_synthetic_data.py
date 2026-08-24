@@ -57,7 +57,13 @@ def nonstationary(rng, n, sr, kind):
         x = np.convolve(x, np.exp(-np.arange(256) / 40.0), mode="same")
         x *= 1 + 0.9 * np.sin(2 * np.pi * rng.uniform(10, 22) * t)
     elif kind == "siren":
-        x = np.sin(2 * np.pi * (700 + 400 * np.sin(2 * np.pi * 0.5 * t)) * t)
+        # Phase must be the INTEGRAL of instantaneous frequency. Writing this as
+        # sin(2*pi*f(t)*t) gives instantaneous frequency f(t) + t*f'(t), which
+        # runs away with t, folds at Nyquist, and injects broadband clicks that
+        # look exactly like impulsive events in a spectrogram -- misleading in a
+        # corpus whose whole purpose is to exercise impulsive-noise handling.
+        f_inst = 700 + 400 * np.sin(2 * np.pi * 0.5 * t)
+        x = np.sin(2 * np.pi * np.cumsum(f_inst) / sr)
     return (x / (np.abs(x).max() + 1e-9) * 0.3).astype(np.float32)
 
 

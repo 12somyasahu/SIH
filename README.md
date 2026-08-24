@@ -13,10 +13,10 @@ edge hardware.
 
 ---
 
-## Quickstart — runs in about two minutes, no dataset needed
+## Quickstart — about two minutes, no dataset needed
 
-Every command is a **single line**: the dev box runs PowerShell, which rejects bash-style
-`\` continuations with `Missing expression after unary operator '--'`.
+Every command is a **single line**: the dev box runs PowerShell, which rejects
+bash-style `\` continuations.
 
 ```bash
 pip install -e ".[deploy,demo,dev]"
@@ -30,14 +30,15 @@ python scripts/evaluate.py --config configs/smoke.yaml --ckpt artifacts/runs/smo
 python -m pytest tests/ -q
 ```
 
-**The second line is not optional on Windows.** `pip install -e .` resolves `torch` from
-PyPI, whose default Windows wheel is **CPU-only** — training then runs ~20x slower and
-the only symptom is one line reading `device: cpu`. `scripts/check_env.py` catches this
-and the other quiet degradations (missing PESQ, no ONNX Runtime, no 2-channel input
-device); `scripts/train.py` now refuses to start a CPU run unless you pass `--allow-cpu`.
+**The torch line is not optional on Windows.** `pip install -e .` resolves `torch` from
+PyPI, whose default Windows wheel is **CPU-only** — training then runs ~20× slower and
+the only symptom is one line reading `device: cpu`. `check_env.py` catches that and the
+other quiet degradations; `train.py` refuses to start on CPU without `--allow-cpu`.
 
-The synthetic corpus exists so the entire pipeline is testable before any real dataset
+The synthetic corpus exists so the whole pipeline is testable before any real dataset
 lands. Real data is a catalog swap, not an integration.
+
+**Full testing / training / evaluation guide: [`docs/WORKFLOW.md`](docs/WORKFLOW.md).**
 
 ---
 
@@ -53,6 +54,7 @@ anc/
   data/
     taxonomy.py         stationary / non-stationary / impulsive
     mixer.py            SNR bed + separate impulsive event injector   <- core IP
+    blast.py            physically-grounded muzzle-blast synthesis
     dataset.py          on-the-fly train set, frozen eval set
     manifest.py         catalog build + licence provenance
   models/
@@ -62,14 +64,23 @@ anc/
   stream/
     runtime.py          frame-synchronous session (torch | onnx backends)
     export.py           ONNX export + benchmarking
-scripts/                entry points
-configs/                base.yaml (real), smoke.yaml (fast)
-docs/                   PLAN.md, DECISIONS.md, DATA.md
+
+scripts/
+  check_env.py          environment diagnosis -- run first, and after any pip install
+  make_synthetic_data.py / build_manifests.py / make_evalset.py     data pipeline
+  make_blast_corpus.py  synthetic impulsive augmentation
+  train.py / evaluate.py                                            model
+  export_onnx.py / bench_stream.py / live_demo.py                   deployment
+  render_demo.py        A/B WAVs + spectrograms -- the listening test
+  survey_inputs.py / check_mic_array.py                             audio hardware
+
+configs/    base.yaml (real), smoke.yaml (fast)
+docs/       PLAN.md, DECISIONS.md, DATA.md, WORKFLOW.md, research-brief.html
 ```
 
 ---
 
-## Measured on this machine (RTX 3050 6 GB laptop, i-series CPU)
+## Measured on the dev machine (RTX 3050 6 GB laptop)
 
 | | |
 |---|---|
@@ -77,27 +88,28 @@ docs/                   PLAN.md, DECISIONS.md, DATA.md
 | Algorithmic latency | **32.0 ms** (STFT window; no lookahead) |
 | Streaming RTF, ONNX Runtime, 1 thread | **0.088** (1.41 ms / 16 ms frame) |
 | Streaming RTF, PyTorch eager | 0.80 — **~9× slower**, dispatch-bound |
-| ONNX vs PyTorch numerical agreement | 6.9e-8 |
+| ONNX vs PyTorch agreement | 6.9e-8 |
 | Streaming vs offline parity | 1.3e-5 max abs |
 | STFT round-trip | exact to 1.4e-6 |
 | Mixer SNR / peak-ratio accuracy | 0.000 dB / 0.00 dB |
+| **Live mic demo** | **3,314 blocks, 0 xruns** (torch backend) |
 | Capacity headroom | 707 K params still RTF 0.195 |
 
-Two findings worth carrying into the write-up:
+Findings worth carrying into the write-up:
 
 1. **Per-frame streaming inference is dispatch-bound, not compute-bound.** The 141 K
-   model benchmarks *faster* than a 68 K one in PyTorch eager. PyTorch RTF is therefore
-   not a valid signal for sizing a model — only the ONNX number is.
-2. **Training wall-clock on a 6 GB laptop GPU is the binding constraint**, not inference.
-   There is ~10× inference headroom to grow into.
+   model benchmarks *faster* than a 68 K one in PyTorch eager. PyTorch RTF is not a
+   valid signal for sizing a model — only the ONNX number is.
+2. **Training wall-clock on a 6 GB laptop GPU is the binding constraint**, not
+   inference. There is ~10× inference headroom to grow into.
 
 ---
 
 ## The technical claim
 
 The acceptance targets are already met by published lightweight models on standard
-benchmarks. **The differentiator is impulsive noise**, and three things here target it
-specifically:
+benchmarks (GTCRN: SI-SNR 18.8 / STOI 0.940 / PESQ 2.87 at 48 K params). **The
+differentiator is impulsive noise**, and three things target it specifically:
 
 - **The mixer treats transients as events, not as SNR.** A gunshot is near-silent for
   950 ms then 100+ dB above the speech for 3 ms; mixing it at an utterance SNR models
@@ -113,12 +125,25 @@ specifically:
 
 ---
 
-## Status
+## Status — day 2 of 27 (submission 20 Sep 2026)
 
-Skeleton complete and verified end to end on synthetic data; 33 tests passing.
-Real datasets not yet acquired — see [`docs/DATA.md`](docs/DATA.md) for the ordered
-acquisition plan and the two day-1 blockers (MSVC toolchain for PESQ, Cadre/NIJ
-registration).
+**Infrastructure complete and de-risked by measurement.** 45 tests passing; live demo,
+ONNX export, streaming parity and mixer accuracy all verified on real hardware.
+
+**Not started:** real datasets, any trained model, the write-up. See
+[`docs/PLAN.md`](docs/PLAN.md).
+
+Open items:
+
+- **PESQ not installed.** Needs the MSVC *"Desktop development with C++"* workload
+  (the Build Tools shell alone is not enough), then `pip install pesq`.
+  PESQ > 2.5 is a graded criterion. See [`docs/DATA.md`](docs/DATA.md).
+- **Datasets not acquired.** Ordered plan in `docs/DATA.md`. Cadre/NIJ is unavailable;
+  replaced by FSD50K plus synthetic blast augmentation.
+- **Two-mic track cut** — no simultaneous two-channel capture on this hardware
+  ([D11](docs/DECISIONS.md)). Simulated two-mic result retained; the event-detection
+  tap takes its place in week 3.
 
 Plan and gates: [`docs/PLAN.md`](docs/PLAN.md) · Design rationale:
-[`docs/DECISIONS.md`](docs/DECISIONS.md)
+[`docs/DECISIONS.md`](docs/DECISIONS.md) · Testing & training:
+[`docs/WORKFLOW.md`](docs/WORKFLOW.md)

@@ -1,6 +1,6 @@
 # SIH26052 — 27-day plan
 
-**Today:** 24 Aug 2026 · **Submission:** 20 Sep 2026 · **Solo** · RTX 3050 6 GB laptop · no Jetson yet
+**Updated:** 25 Aug 2026 (day 2 of 27) · **Started:** 24 Aug 2026 · **Submission:** 20 Sep 2026 · **Solo** · RTX 3050 6 GB laptop · no Jetson yet
 
 ---
 
@@ -27,29 +27,39 @@ Three things follow:
 
 ---
 
-## Status at end of day 1 (already built)
+## Status — end of day 2 (25 Aug)
 
-The full skeleton exists and is verified. This is deliberately front-loaded so the
-rest of the month is data and training, not plumbing.
+Infrastructure complete and **de-risked by measurement, not assumption**. Front-loaded
+deliberately so the rest of the month is data and training, not plumbing.
 
 | Component | State | Evidence |
 |---|---|---|
 | STFT/iSTFT, causal, streamable | done | round-trip exact to 1.4e-6; causality test |
-| `SubBandDF` model, 141 K params | done | forward + 1/2-mic variants |
+| `SubBandDF` model, 141 K params | done | 1-mic and 2-mic variants |
 | Streaming parity (offline == frame-by-frame) | done | 1.3e-5 max abs diff |
 | ONNX export + ORT runtime | done | 6.9e-8 vs torch; **RTF 0.088** |
+| **Live mic demo** | **done** | **3,314 blocks, 0 xruns** |
 | Mixer with impulsive event injector | done | SNR exact to 0.000 dB, peak-ratio to 0.00 dB |
+| Synthetic blast augmentation | done | centroid 2055 Hz (pistol) -> 467 Hz (artillery) |
 | Frozen stratified eval sets | done | 12/12/12 class balance |
-| Transient metrics (TRS / GATE) | done | discriminates on smoke run |
+| Transient metrics (TRS / GATE) | done | discriminates model vs baselines on smoke run |
 | Classical baselines (specsub/Wiener/NLMS) | done | scored in the same table |
-| Training loop (AMP, accum, ledger) | done | loss 3.74 → 3.25 in 60 steps |
-| Test suite | done | 33 passing |
+| Training loop (AMP, accum, ledger, CPU guard) | done | loss 3.74 -> 3.25 in 60 steps |
+| Demo renderer (A/B WAVs + spectrograms) | done | `scripts/render_demo.py` |
+| Environment + audio-hardware diagnostics | done | `check_env.py`, `survey_inputs.py`, `check_mic_array.py` |
+| Test suite | done | **45 passing** |
 
-**Two findings already banked** (both worth a slide):
-- ONNX Runtime is **~9× faster** than PyTorch eager for per-frame streaming (RTF 0.80 → 0.088).
-  Per-frame inference is dispatch-bound, not compute-bound. PyTorch RTF is not a valid sizing signal.
-- Inference has ~10× headroom (707 K params still hits RTF 0.195), so **training wall-clock
-  on the 3050, not inference, is the binding constraint.**
+**Findings banked** (all worth a slide):
+- ONNX Runtime is **~9x faster** than PyTorch eager for per-frame streaming
+  (RTF 0.80 -> 0.088). Per-frame inference is dispatch-bound, not compute-bound, so
+  PyTorch RTF is not a valid sizing signal.
+- Inference has ~10x headroom (707 K params still RTF 0.195), so **training wall-clock
+  on the 3050, not inference, is the binding constraint**.
+- fp16 makes any epsilon below ~1e-7 a lie: `clamp_min(1e-10)` flushes to zero under
+  AMP, producing `log10(0)` and `0 ** -0.7`. Cost a debugging session (D9).
+- No simultaneous two-channel capture on this laptop -> two-mic track cut (D11).
+
+**Not started:** real datasets, any trained model, the write-up.
 
 ---
 
@@ -61,9 +71,9 @@ Everything here is calendar-blocked by downloads and registrations, so it starts
       (the Build Tools shell alone is not enough) → `pip install pesq`.
       PESQ > 2.5 is an acceptance criterion and there is no cp312 Windows wheel.
       *Do not discover this in week 4.* See `DATA.md`.
-- [ ] **Day 1:** ~~Cadre/NIJ~~ **unavailable** (registration not open to us). Replaced by
-      FSD50K + synthetic blast augmentation:
-      `python scripts/make_blast_corpus.py --out data/synth_blast --n 3000` (instant, free).
+- [x] ~~Cadre/NIJ~~ **unavailable**; replaced by FSD50K + synthetic blast augmentation
+      (`anc/data/blast.py`, built and tested). Generate any time:
+      `python scripts/make_blast_corpus.py --out data/synth_blast --n 3000`
 - [ ] **Days 1–3:** pull LibriSpeech train-clean-100, DEMAND, MUSAN, OpenSLR RIRs,
       MAD (Kaggle), Zenodo multi-firearm. ~60–80 GB. Script order in `DATA.md`.
 - [ ] **Day 2:** screen MAD for clipping; **drop its `communication` class** — it is
