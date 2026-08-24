@@ -15,17 +15,26 @@ edge hardware.
 
 ## Quickstart — runs in about two minutes, no dataset needed
 
+Every command is a **single line**: the dev box runs PowerShell, which rejects bash-style
+`\` continuations with `Missing expression after unary operator '--'`.
+
 ```bash
 pip install -e ".[deploy,demo,dev]"
-python scripts/make_synthetic_data.py                       # toy corpus
+pip install --index-url https://download.pytorch.org/whl/cu128 --force-reinstall torch
+python scripts/check_env.py
+python scripts/make_synthetic_data.py
 python scripts/build_manifests.py --synthetic
-python scripts/make_evalset.py --catalog data/manifests/catalog_synthetic.json \
-    --out data/manifests/eval_smoke.jsonl --n 36 --duration 2.0
-python scripts/train.py --config configs/smoke.yaml         # ~10 s on GPU
-python scripts/evaluate.py --config configs/smoke.yaml \
-    --ckpt artifacts/runs/smoke/last.pt --specs data/manifests/eval_smoke.jsonl
+python scripts/make_evalset.py --catalog data/manifests/catalog_synthetic.json --out data/manifests/eval_smoke.jsonl --n 36 --duration 2.0
+python scripts/train.py --config configs/smoke.yaml
+python scripts/evaluate.py --config configs/smoke.yaml --ckpt artifacts/runs/smoke/last.pt --specs data/manifests/eval_smoke.jsonl
 python -m pytest tests/ -q
 ```
+
+**The second line is not optional on Windows.** `pip install -e .` resolves `torch` from
+PyPI, whose default Windows wheel is **CPU-only** — training then runs ~20x slower and
+the only symptom is one line reading `device: cpu`. `scripts/check_env.py` catches this
+and the other quiet degradations (missing PESQ, no ONNX Runtime, no 2-channel input
+device); `scripts/train.py` now refuses to start a CPU run unless you pass `--allow-cpu`.
 
 The synthetic corpus exists so the entire pipeline is testable before any real dataset
 lands. Real data is a catalog swap, not an integration.

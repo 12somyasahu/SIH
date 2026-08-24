@@ -1,7 +1,6 @@
 """Export a checkpoint to a streaming ONNX graph and verify it.
 
-    python scripts/export_onnx.py --ckpt artifacts/runs/base/last.pt \
-        --out artifacts/subbanddf_stream.onnx
+    python scripts/export_onnx.py --ckpt artifacts/runs/base/last.pt --out artifacts/subbanddf_stream.onnx
 
 Verification is not optional here. A graph that exports without error but
 diverges numerically is the expensive failure mode -- it produces plausible

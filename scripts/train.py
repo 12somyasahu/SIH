@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--no-transient-loss", action="store_true",
                     help="ablation: disable the onset-weighted term")
     ap.add_argument("--device")
+    ap.add_argument("--allow-cpu", action="store_true",
+                    help="permit a CPU run (refused by default -- see check_env.py)")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
@@ -77,6 +79,25 @@ def main():
     if trainer.device.type == "cuda":
         print(f"  {torch.cuda.get_device_name(0)}  "
               f"{torch.cuda.get_device_properties(0).total_memory/2**30:.1f} GiB")
+    else:
+        # Loud on purpose. A fresh venv on Windows pulls torch's CPU-only wheel
+        # by default, and the only symptom is this one line -- training then runs
+        # ~20x slower with nothing else to show for it.
+        print("\n" + "!" * 72)
+        print("!! RUNNING ON CPU -- training will be roughly 20x slower.")
+        if not torch.cuda.is_available():
+            print(f"!! torch {torch.__version__} reports no CUDA.")
+            if "+cpu" in torch.__version__ or "+" not in torch.__version__:
+                print("!! This looks like the CPU-only wheel (PyPI's Windows default).")
+                print("!!   pip uninstall -y torch")
+                print("!!   pip install --index-url https://download.pytorch.org/whl/cu128 torch")
+        print("!! Run scripts/check_env.py for a full diagnosis.")
+        print("!" * 72)
+        if not a.allow_cpu:
+            raise SystemExit(
+                "\nRefusing to start a long CPU run by accident. "
+                "Pass --allow-cpu if this is deliberate."
+            )
     print()
 
     summary = trainer.train()

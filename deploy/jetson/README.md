@@ -18,6 +18,10 @@ That is a finding worth reporting, not a failure.
 
 ## Order of operations
 
+(These run on the Jetson, i.e. Linux/bash. The backslash continuations below are
+correct *there* -- unlike the Windows dev-box commands, which are all single-line
+because PowerShell rejects backslash continuations.)
+
 ```bash
 # 1. lock clocks -- otherwise DVFS makes every measurement unreproducible
 sudo nvpmodel -m 0

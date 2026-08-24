@@ -1,7 +1,6 @@
 """Evaluate a checkpoint (and the classical baselines) on a frozen eval set.
 
-    python scripts/evaluate.py --config configs/base.yaml \
-        --ckpt artifacts/runs/base/last.pt --csv artifacts/eval_base.csv
+    python scripts/evaluate.py --config configs/base.yaml --ckpt artifacts/runs/base/last.pt --csv artifacts/eval_base.csv
 
 Omit --ckpt to score only the baselines, which is exactly what you want on day
 one: it establishes the bar before there is any model to compare against.

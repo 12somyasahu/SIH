@@ -10,8 +10,7 @@ makes it regenerate bit-identically from the seed on any machine. Freeze it
 once, early, and never change it: day-5 and day-20 numbers are only comparable
 if the ruler stays the same.
 
-    python scripts/make_evalset.py --catalog data/manifests/catalog.json \
-        --out data/manifests/eval_dev.jsonl --n 500
+    python scripts/make_evalset.py --catalog data/manifests/catalog.json --out data/manifests/eval_dev.jsonl --n 500
 """
 
 from __future__ import annotations

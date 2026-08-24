@@ -144,10 +144,8 @@ disabled and the whole premise of the submission goes with it.
 ## 5. Freeze the evaluation sets once
 
 ```bash
-python scripts/make_evalset.py --catalog data/manifests/catalog.json \
-    --out data/manifests/eval_dev.jsonl  --n 500 --seed 20260920
-python scripts/make_evalset.py --catalog data/manifests/catalog.json \
-    --out data/manifests/eval_test.jsonl --n 500 --seed 19470815
+python scripts/make_evalset.py --catalog data/manifests/catalog.json --out data/manifests/eval_dev.jsonl --n 500 --seed 20260920
+python scripts/make_evalset.py --catalog data/manifests/catalog.json --out data/manifests/eval_test.jsonl --n 500 --seed 19470815
 ```
 
 - `eval_dev` — used throughout development.
