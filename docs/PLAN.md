@@ -67,10 +67,9 @@ deliberately so the rest of the month is data and training, not plumbing.
 
 Everything here is calendar-blocked by downloads and registrations, so it starts now.
 
-- [ ] **Day 1 (today):** install the MSVC **"Desktop development with C++" workload**
-      (the Build Tools shell alone is not enough) → `pip install pesq`.
-      PESQ > 2.5 is an acceptance criterion and there is no cp312 Windows wheel.
-      *Do not discover this in week 4.* See `DATA.md`.
+- [x] **PESQ — resolved 25 Aug**, via a conda-forge binary (compiler route failed twice,
+      no cl.exe on the machine). Fragile: does NOT survive a venv rebuild. Recovery steps
+      in `DATA.md` §0 -- re-run them if `check_env.py` ever shows pesq back to WARN.
 - [x] ~~Cadre/NIJ~~ **unavailable**; replaced by FSD50K + synthetic blast augmentation
       (`anc/data/blast.py`, built and tested). Generate any time:
       `python scripts/make_blast_corpus.py --out data/synth_blast --n 3000`
@@ -161,7 +160,7 @@ transient-loss ablation shows a measurable gap in TRS/GATE.
 
 | Risk | Likelihood | Mitigation |
 |---|---|---|
-| PESQ never installs | med | MSVC Build Tools day 1. Fallback: report STOI/SI-SDR + note. Everything else already runs. |
+| ~~PESQ never installs~~ | resolved | **Fixed 25 Aug** via conda-forge binary (D-note in `DATA.md` §0). Fragile across venv rebuilds -- re-check `check_env.py` after any. |
 | Dataset downloads slip | med | Synthetic corpus already unblocks all pipeline work; real data is a catalog swap. |
 | ~~Two-mic scope creep~~ | resolved | **Cut 25 Aug** — hardware cannot capture two channels at once (D11). Simulation-only result retained. |
 | Overfit to 4 firearms | high | Cadre/NIJ lost. Synthetic blast augmentation (`anc/data/blast.py`) covers the physical parameter space; hold out by firearm type; eval stays on real clips only. |
