@@ -250,10 +250,15 @@ without error but is numerically wrong produces plausible audio nobody notices.
 Then the live demo (use `--onnx`, it is ~8× faster than eager):
 
 ```bash
-python scripts/live_demo.py --ckpt artifacts/runs/base/last.pt --onnx artifacts/subbanddf_stream.onnx
+python scripts/live_demo.py --ckpt artifacts/runs/base/last.pt --onnx artifacts/subbanddf_stream.onnx --record session
 ```
 
-`b` + Enter toggles bypass. Headphones, or it will feed back.
+`b` toggles bypass, `r` resumes after a feedback mute, `q` quits. `--record` writes
+`session_input.wav` and `session_enhanced.wav` -- a real A/B pair from an actual voice,
+which is the artefact worth keeping from a demo run.
+
+**Headphones.** Mic + speakers in one room howls; a soft limiter and a sustained-energy
+auto-mute guard against it, but they are a safety net, not a fix.
 
 ---
 

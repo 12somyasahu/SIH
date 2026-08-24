@@ -42,6 +42,61 @@ lands. Real data is a catalog swap, not an integration.
 
 ---
 
+## Command reference
+
+### Environment & hardware
+
+| Command | What it does |
+|---|---|
+| `python scripts/check_env.py` | Diagnoses torch/CUDA, VRAM, PESQ, ONNX, audio devices. Exits non-zero with the exact fix for anything degraded. **Run first, and after every `pip install`.** |
+| `python scripts/survey_inputs.py` | Records from each distinct input device; reports which channels are actually live. Windows lists one mic once per audio API, so the device list alone is misleading. |
+| `python scripts/survey_inputs.py --dual 9 10 --seconds 20` | Captures two devices simultaneously and measures **clock drift** — the property that decides whether two-mic ANC is possible at all. |
+| `python scripts/check_mic_array.py` | Is a "2-channel" device two real capsules, or one plus a dead channel? Uses level balance, crest factor and **banded correlation** (two capsules cm apart *must* correlate below 500 Hz). |
+
+### Data pipeline
+
+| Command | What it does |
+|---|---|
+| `python scripts/make_synthetic_data.py` | Generates a toy corpus (speech-like tones, noise beds, transients) so the whole pipeline runs before any real dataset arrives. |
+| `python scripts/make_blast_corpus.py --out data/synth_blast --n 3000` | Physically-grounded muzzle-blast synthesis — Friedlander waveform, ballistic crack, ground reflections, range-dependent air absorption. **Train only, never evaluate on it.** |
+| `python scripts/segment_events.py --in raw.wav --label gunshot --dry-run` | Cuts long footage into short impulsive-event clips. Finds transients, suppresses duplicate detections from a single shot's reflections. `--dry-run` lists what it *would* cut. |
+| `python scripts/build_manifests.py --config configs/data.yaml` | Scans dataset folders into a catalog, routing each clip by taxonomy. Prints a **licence provenance report** every time. |
+| `python scripts/make_evalset.py --catalog ... --out ... --n 500 --seed 20260920` | Freezes a stratified eval set as JSONL specs (~300 KB, regenerates bit-identically). **Freeze once, never regenerate dev.** |
+
+### Training & evaluation
+
+| Command | What it does |
+|---|---|
+| `python scripts/train.py --config configs/smoke.yaml` | 60-step smoke run (~10 s). Run after any pipeline change. |
+| `python scripts/train.py --config configs/base.yaml --max-minutes 480` | Real overnight run. AMP fp16, gradient accumulation, wall-clock budget, append-only ledger. |
+| `python scripts/train.py --config configs/base.yaml --no-transient-loss` | **The headline ablation** — same config without the onset-weighted loss term. This is the core technical claim. |
+| `python scripts/train.py --resume artifacts/runs/base/last.pt` | Resume from checkpoint (written every 2000 steps). |
+| `python scripts/evaluate.py --config configs/base.yaml` | Scores classical baselines only — what you run before any model exists. |
+| `python scripts/evaluate.py --config ... --ckpt ... --csv out.csv` | Full stratified table: model vs spectral-subtraction vs Wiener vs NLMS, split by noise class, with TRS/GATE. |
+
+### Listening, deployment & demo
+
+| Command | What it does |
+|---|---|
+| `python scripts/render_demo.py --config ... --ckpt ... --n 3` | **The listening test.** Writes clean/noisy/baselines/model as WAVs plus stacked spectrograms with every gunshot onset marked. Metrics cannot hear musical noise or a hole punched through a word. |
+| `python scripts/export_onnx.py --ckpt ... --out model.onnx` | Exports the streaming graph and **verifies numerical parity** against PyTorch. Fails loudly on divergence — a graph that exports cleanly but is wrong produces plausible audio nobody notices. |
+| `python scripts/bench_stream.py --ckpt ... --onnx ...` | Per-frame latency and RTF for both backends, plus a defensible latency budget. Run this unchanged on the Jetson when it arrives. |
+| `python scripts/live_demo.py --list-devices` | Lists audio devices with indices. |
+| `python scripts/live_demo.py --ckpt ... --onnx ...` | **Live mic → model → headphones**, real time. `b` toggles bypass for live A/B, `q` quits. |
+| `python scripts/live_demo.py --ckpt ... --record mysession` | Live, **and saves both sides**: `mysession_input.wav` (raw mic) and `mysession_enhanced.wav`. Play back to back to hear exactly what the model did to your voice. |
+| `python scripts/live_demo.py --ckpt ... --file in.wav --out enhanced.wav` | Same streaming path, no audio hardware. Reproducible, scriptable. |
+
+**Live demo flags:** `--limit 0.7` output soft-limiter (0 disables), `--no-guard`
+disables the acoustic-feedback auto-mute, `--in-device` / `--out-device` pick hardware.
+
+> **Use headphones for the live demo.** Mic + speakers in one room will howl — that is
+> acoustic feedback, not a model fault. On a laptop, unplugging a headset silently
+> re-routes input to the internal mic sitting inches from the speakers, which is exactly
+> when it happens. A soft limiter and a sustained-energy auto-mute guard against it;
+> press `r` to resume after a trip.
+
+---
+
 ## What's here
 
 ```
@@ -64,15 +119,6 @@ anc/
   stream/
     runtime.py          frame-synchronous session (torch | onnx backends)
     export.py           ONNX export + benchmarking
-
-scripts/
-  check_env.py          environment diagnosis -- run first, and after any pip install
-  make_synthetic_data.py / build_manifests.py / make_evalset.py     data pipeline
-  make_blast_corpus.py  synthetic impulsive augmentation
-  train.py / evaluate.py                                            model
-  export_onnx.py / bench_stream.py / live_demo.py                   deployment
-  render_demo.py        A/B WAVs + spectrograms -- the listening test
-  survey_inputs.py / check_mic_array.py                             audio hardware
 
 configs/    base.yaml (real), smoke.yaml (fast)
 docs/       PLAN.md, DECISIONS.md, DATA.md, WORKFLOW.md, research-brief.html
@@ -133,9 +179,14 @@ ONNX export, streaming parity and mixer accuracy all verified on real hardware.
 **Not started:** real datasets, any trained model, the write-up. See
 [`docs/PLAN.md`](docs/PLAN.md).
 
+> **The only checkpoint that exists is 60 steps on synthetic toy data.** It proves the
+> training loop runs; it has not learned to denoise anything. Enhanced audio will sound
+> *worse* than the input right now — that is expected, not a fault. Audio quality
+> becomes meaningful after week-2 training on real data.
+
 Open items:
 
-- **PESQ resolved (25 Aug)** via a conda-forge binary, not a normal pip install --
+- **PESQ resolved (25 Aug)** via a conda-forge binary, not a normal pip install —
   it will NOT survive a venv rebuild without re-running the fix. See
   [`docs/DATA.md`](docs/DATA.md) §0 before recreating `.venv`.
 - **Datasets not acquired.** Ordered plan in `docs/DATA.md`. Cadre/NIJ is unavailable;

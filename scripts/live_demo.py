@@ -67,7 +67,7 @@ def run_file(sess: StreamingSession, path: str, out: str | None, sr: int):
 
 
 def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
-             limit: float = 0.7, guard: bool = True):
+             limit: float = 0.7, guard: bool = True, record: str | None = None):
     """Live mic -> model -> output loop, with acoustic-feedback protection.
 
     Feedback is not a software bug -- it is what happens whenever a microphone
@@ -90,6 +90,11 @@ def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
     tripped = threading.Event()
     stop = threading.Event()
     stats = {"blocks": 0, "late": 0, "trips": 0}
+    # Capturing BOTH sides of the live session gives a real A/B pair from an
+    # actual voice -- far more useful as a demo artefact than a one-shot listen,
+    # and it is the only way to review a session after the fact.
+    rec_in: list = []
+    rec_out: list = []
 
     # trips after ~0.4 s of sustained loud output; speech is bursty and does
     # not stay this hot that long, so false trips on talking are unlikely
@@ -102,6 +107,8 @@ def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
             stats["late"] += 1
         mono = indata[:, 0]
         ref = indata[:, 1] if (indata.shape[1] > 1 and sess.n_mics == 2) else None
+        if record:
+            rec_in.append(mono.copy())
         y = mono if bypass.is_set() else sess.push(mono, ref)
 
         if guard:
@@ -121,6 +128,8 @@ def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
             # soft knee: transparent below the limit, compresses above it
             y = np.tanh(y / limit) * limit
 
+        if record:
+            rec_out.append(y.copy())
         outdata[:, 0] = y
         if outdata.shape[1] > 1:
             outdata[:, 1] = y
@@ -176,6 +185,21 @@ def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
     finally:
         stop.set()
 
+    if record and rec_in:
+        import soundfile as sf
+
+        base = Path(record)
+        base.parent.mkdir(parents=True, exist_ok=True)
+        a_path = base.with_name(base.stem + '_input.wav')
+        b_path = base.with_name(base.stem + '_enhanced.wav')
+        sf.write(a_path, np.concatenate(rec_in), sr)
+        sf.write(b_path, np.concatenate(rec_out), sr)
+        print('')
+        print(f'recorded {len(np.concatenate(rec_in))/sr:.1f}s')
+        print(f'  raw mic  : {a_path}')
+        print(f'  enhanced : {b_path}')
+        print('  play them back to back to hear what the model did')
+
     print("")
     print(f"blocks: {stats['blocks']}, xruns: {stats['late']}, feedback trips: {stats['trips']}")
     if stats["late"]:
@@ -197,6 +221,8 @@ def main():
                     help="output soft-limit ceiling; 0 disables (default 0.7)")
     ap.add_argument("--no-guard", action="store_true",
                     help="disable the acoustic-feedback auto-mute")
+    ap.add_argument("--record", metavar="PREFIX",
+                    help="save the session: writes PREFIX_input.wav and PREFIX_enhanced.wav")
     a = ap.parse_args()
 
     if a.list_devices:
@@ -216,7 +242,7 @@ def main():
         run_file(sess, a.file, a.out, sr)
     else:
         run_live(sess, sr, hop, a.in_device, a.out_device,
-                 limit=a.limit, guard=not a.no_guard)
+                 limit=a.limit, guard=not a.no_guard, record=a.record)
 
 
 if __name__ == "__main__":
