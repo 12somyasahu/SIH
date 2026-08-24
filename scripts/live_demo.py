@@ -66,12 +66,36 @@ def run_file(sess: StreamingSession, path: str, out: str | None, sr: int):
     print(f"wrote {out}  ({len(y)/sr:.2f} s)")
 
 
-def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev):
+def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev,
+             limit: float = 0.7, guard: bool = True):
+    """Live mic -> model -> output loop, with acoustic-feedback protection.
+
+    Feedback is not a software bug -- it is what happens whenever a microphone
+    hears its own output. On a laptop the internal mic sits inches from the
+    speakers, so unplugging a headset (which silently re-routes input to the
+    internal mic) turns a working demo into a howl. Two guards, because doing
+    this in front of judges is not the moment to discover it:
+
+    * **limiter** -- soft-clips output so a runaway loop cannot get painfully
+      loud or damage hearing/speakers.
+    * **feedback detector** -- sustained high output energy trips an auto-mute.
+      Howl is characterised by output energy pinned high, unlike speech which
+      is bursty, so a sustained-level test separates them without needing
+      anything cleverer.
+    """
     import sounddevice as sd
 
     bypass = threading.Event()
-    q: queue.Queue = queue.Queue()
-    stats = {"blocks": 0, "late": 0}
+    muted = threading.Event()
+    tripped = threading.Event()
+    stop = threading.Event()
+    stats = {"blocks": 0, "late": 0, "trips": 0}
+
+    # trips after ~0.4 s of sustained loud output; speech is bursty and does
+    # not stay this hot that long, so false trips on talking are unlikely
+    trip_rms = 0.35
+    trip_blocks = max(4, int(0.4 * sr / hop))
+    loud = {"n": 0}
 
     def callback(indata, outdata, frames, time_info, status):
         if status:
@@ -79,37 +103,85 @@ def run_live(sess: StreamingSession, sr: int, hop: int, in_dev, out_dev):
         mono = indata[:, 0]
         ref = indata[:, 1] if (indata.shape[1] > 1 and sess.n_mics == 2) else None
         y = mono if bypass.is_set() else sess.push(mono, ref)
+
+        if guard:
+            rms = float(np.sqrt(np.mean(y * y))) if y.size else 0.0
+            if rms > trip_rms:
+                loud["n"] += 1
+                if loud["n"] >= trip_blocks and not muted.is_set():
+                    muted.set()
+                    tripped.set()
+                    stats["trips"] += 1
+            else:
+                loud["n"] = max(0, loud["n"] - 1)
+
+        if muted.is_set():
+            y = np.zeros_like(y)
+        elif limit > 0:
+            # soft knee: transparent below the limit, compresses above it
+            y = np.tanh(y / limit) * limit
+
         outdata[:, 0] = y
         if outdata.shape[1] > 1:
             outdata[:, 1] = y
         stats["blocks"] += 1
 
+    def watchdog():
+        # printing inside the audio callback can block it; do it here instead
+        while not stop.is_set():
+            if tripped.wait(timeout=0.2):
+                tripped.clear()
+                print("")
+                print("  !! FEEDBACK DETECTED -- output muted.")
+                print("     The mic is hearing the speakers. Use headphones, or lower")
+                print("     the output volume / move the mic away.")
+                print("     Press 'r' + Enter to resume.")
+
+    threading.Thread(target=watchdog, daemon=True).start()
+
     channels_in = 2 if sess.n_mics == 2 else 1
     print(f"opening stream: sr={sr} block={hop} ({hop/sr*1000:.1f} ms) in_ch={channels_in}")
-    print("commands:  b = toggle bypass,  q = quit\n")
+    print(f"feedback guard: {'ON' if guard else 'OFF'}   output limiter: {limit if limit > 0 else 'off'}")
+    print("")
+    print("  USE HEADPHONES. Mic + speakers in the same room will howl --")
+    print("  that is acoustic feedback, not a fault in the model.")
+    print("")
+    print("commands:  b = bypass,  r = resume after mute,  q = quit")
+    print("")
 
-    with sd.Stream(
-        samplerate=sr, blocksize=hop, dtype="float32",
-        channels=(channels_in, 2), callback=callback,
-        device=(in_dev, out_dev), latency="low",
-    ):
-        while True:
-            try:
-                cmd = input().strip().lower()
-            except (EOFError, KeyboardInterrupt):
-                break
-            if cmd == "q":
-                break
-            if cmd == "b":
-                if bypass.is_set():
-                    bypass.clear()
-                    print("  -> ENHANCED")
-                else:
-                    bypass.set()
-                    print("  -> BYPASS (raw mic)")
-    print(f"\nblocks: {stats['blocks']}, xruns: {stats['late']}")
+    try:
+        with sd.Stream(
+            samplerate=sr, blocksize=hop, dtype="float32",
+            channels=(channels_in, 2), callback=callback,
+            device=(in_dev, out_dev), latency="low",
+        ):
+            while True:
+                try:
+                    cmd = input().strip().lower()
+                except (EOFError, KeyboardInterrupt):
+                    break
+                if cmd == "q":
+                    break
+                if cmd == "r":
+                    loud["n"] = 0
+                    muted.clear()
+                    print("  -> resumed")
+                if cmd == "b":
+                    if bypass.is_set():
+                        bypass.clear()
+                        print("  -> ENHANCED")
+                    else:
+                        bypass.set()
+                        print("  -> BYPASS (raw mic)")
+    finally:
+        stop.set()
+
+    print("")
+    print(f"blocks: {stats['blocks']}, xruns: {stats['late']}, feedback trips: {stats['trips']}")
     if stats["late"]:
-        print("xruns > 0: raise --hop-multiple or use --onnx (torch eager is ~9x slower)")
+        print("xruns > 0: use --onnx (torch eager is ~8x slower)")
+    if stats["trips"]:
+        print("feedback trips > 0: switch to headphones for the real demo")
 
 
 def main():
@@ -121,6 +193,10 @@ def main():
     ap.add_argument("--list-devices", action="store_true")
     ap.add_argument("--in-device", type=int)
     ap.add_argument("--out-device", type=int)
+    ap.add_argument("--limit", type=float, default=0.7,
+                    help="output soft-limit ceiling; 0 disables (default 0.7)")
+    ap.add_argument("--no-guard", action="store_true",
+                    help="disable the acoustic-feedback auto-mute")
     a = ap.parse_args()
 
     if a.list_devices:
@@ -139,7 +215,8 @@ def main():
     if a.file:
         run_file(sess, a.file, a.out, sr)
     else:
-        run_live(sess, sr, hop, a.in_device, a.out_device)
+        run_live(sess, sr, hop, a.in_device, a.out_device,
+                 limit=a.limit, guard=not a.no_guard)
 
 
 if __name__ == "__main__":
