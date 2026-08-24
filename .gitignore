@@ -17,3 +17,6 @@ artifacts/
 
 # keep the frozen eval specs -- they ARE the experiment, and they are tiny
 !data/manifests/eval_*.jsonl
+
+# throwaway conda envs used for prebuilt binaries (e.g. pesq)
+.mamba*/

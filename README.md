@@ -135,9 +135,9 @@ ONNX export, streaming parity and mixer accuracy all verified on real hardware.
 
 Open items:
 
-- **PESQ not installed.** Needs the MSVC *"Desktop development with C++"* workload
-  (the Build Tools shell alone is not enough), then `pip install pesq`.
-  PESQ > 2.5 is a graded criterion. See [`docs/DATA.md`](docs/DATA.md).
+- **PESQ resolved (25 Aug)** via a conda-forge binary, not a normal pip install --
+  it will NOT survive a venv rebuild without re-running the fix. See
+  [`docs/DATA.md`](docs/DATA.md) §0 before recreating `.venv`.
 - **Datasets not acquired.** Ordered plan in `docs/DATA.md`. Cadre/NIJ is unavailable;
   replaced by FSD50K plus synthetic blast augmentation.
 - **Two-mic track cut** — no simultaneous two-channel capture on this hardware

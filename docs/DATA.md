@@ -1,7 +1,7 @@
 # Data: acquisition, licences, and the order to do it in
 
-One thing here is time-critical and should be started on day 1: the **MSVC C++ workload**
-(PESQ will not install without it).
+PESQ is resolved (see section 0 -- the fix is unusual and worth reading before any
+venv rebuild). Nothing else here is a hard day-1 blocker.
 
 **Cadre/NIJ is unavailable to this project** — its registration is not open to us. That
 removed the largest real gunshot corpus (~10,000 recordings, 20 firearms). Section 6
@@ -10,26 +10,54 @@ synthetic blast augmentation.
 
 ---
 
-## 0. Day-1 blocker: PESQ
+## 0. PESQ — resolved 25 Aug 2026, but read this before rebuilding the venv
 
-`PESQ > 2.5` is a stated acceptance criterion. There is **no `pesq` wheel for
-CPython 3.12 on Windows**, and the sdist needs a C compiler:
+`PESQ > 2.5` is a stated acceptance criterion. `pesq` ships **no wheels on PyPI at
+all** (confirmed via the PyPI JSON API — source-only for every platform and Python
+version), so `pip install pesq` always compiles from source and needs a C compiler:
 
 ```
 error: Microsoft Visual C++ 14.0 or greater is required
 ```
 
-Fix, in order:
+**Two attempts to install the MSVC "Desktop development with C++" workload did not
+take** — the `vs_installer.exe modify` CLI command silently no-ops without
+elevation, and a Developer Command Prompt shortcut existing is not evidence the
+workload installed (it ships with the base installer regardless). Confirmed absent
+both times: no `VC\Tools\MSVC` directory, no `cl.exe` anywhere on the machine.
 
-1. Install **Microsoft C++ Build Tools** → <https://visualstudio.microsoft.com/visual-cpp-build-tools/>
-   (select "Desktop development with C++"; ~2 GB, one-time).
-2. `pip install pesq`
-3. Verify: `python -c "from anc.metrics import metrics_available; print(metrics_available())"`
-   → `pesq` should read `True`.
+**What actually worked:** conda-forge ships a prebuilt `pesq` binary for
+cp312/win-64. Pulled it via micromamba into a throwaway env and copied the compiled
+package directly into the project venv — no compiler involved:
 
-Everything else runs without it — STOI, SI-SDR and the transient metrics are live now,
-and the evaluation table prints `n/a` in the PESQ column with a warning rather than
-failing. But the final report needs the real number.
+```bash
+winget install -e --id Mamba.Micromamba --accept-source-agreements --accept-package-agreements
+# reopen the terminal / restart the IDE so PATH picks up micromamba
+micromamba create -y -p D:\SIH\.mamba-pesq -c conda-forge python=3.12 pesq
+xcopy /E /I "D:\SIH\.mamba-pesq\Lib\site-packages\pesq" "D:\SIH\.venv\Lib\site-packages\pesq"
+# verify it WORKS, not just imports -- PESQ on an identical signal should read ~4.5:
+python -c "import numpy as np; from pesq import pesq; x=np.random.randn(16000).astype(np.float32)*0.1; print(pesq(16000,x,x,'wb'))"
+# -> 4.643888... confirmed working
+Remove-Item -Recurse -Force D:\SIH\.mamba-pesq
+```
+
+**This is not a normal install and will not survive a clean venv rebuild.** The
+`pesq` package now sitting in `.venv\Lib\site-packages\pesq` was hand-copied, not
+`pip install`ed — it does **not** appear in `pip list` / `pip freeze`, and is not
+declared anywhere `pyproject.toml` can restore it from. If the venv is ever deleted
+and recreated from `pip install -e .`, PESQ silently vanishes again: `check_env.py`
+will flip back to WARN and the eval table will quietly print `n/a`, with no error to
+flag that anything changed. **Re-run the micromamba sequence above after any venv
+rebuild**, and check `check_env.py` afterward rather than assuming it carried over.
+
+If a proper MSVC install is ever wanted instead (GUI, not the CLI installer): open
+**Visual Studio Installer** from the Start menu, **Modify** on Build Tools 2022, and
+confirm the right-hand panel actually shows *MSVC v143* and *Windows 11 SDK* checked
+*before* clicking Modify — then `pip install pesq` directly and drop the conda copy.
+
+Everything else runs without PESQ regardless — STOI, SI-SDR and the transient
+metrics never depended on it, and the evaluation table degrades to `n/a` with a
+warning rather than failing.
 
 ---
 
