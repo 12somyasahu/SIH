@@ -202,3 +202,44 @@ dereverberate.
 The problem statement is about noise. Dereverberation is a harder, separate task that
 would consume capacity and training time for something nobody asked for. `target:
 anechoic` switches it on if that ever changes.
+
+
+---
+
+## D11 — Two-mic track cut: no simultaneous capture on the dev hardware
+
+**Measured, 25 Aug 2026.** Not an assumption.
+
+The dev laptop exposes two input endpoints that both look promising in a device
+list: `Microphone (Realtek(R) Audio)` (WASAPI/DirectSound/MME) and
+`Microphone (Realtek HD Audio Mic input)` (WDM-KS), with an external mic in the
+3.5 mm jack. Individually both are live. Together they are not:
+
+* every API pairing (9+10, 5+10, 1+10) fails with `paInvalidDevice`;
+* the built-in array alone was already ruled out -- `check_mic_array.py` found a
+  24.2 dB level gap, crest factor 3.7 on the right channel (steady noise, not
+  speech), and ~0 correlation in the 80-500 Hz band where two capsules
+  centimetres apart *must* correlate. Channel R is a dead channel, not a
+  second capsule.
+
+Whether the two endpoints are one shared codec pin or two real mics is moot:
+neither can be captured concurrently, and reference-channel cancellation needs
+both streams at once on a shared clock.
+
+**Consequence.** The two-mic track is cut. It was already first on the cut list
+(PLAN.md), so nothing downstream moves. The model keeps `n_mics=2` support and
+the mixer keeps generating reference channels with realistic speech leakage --
+both are exercised by tests -- so the capability is demonstrable in simulation
+and reinstating it is a config change if a 2-channel interface appears.
+
+**What replaces it in week 3:** the event-detection tap. It needs no extra
+hardware, uses labelled data already in the catalog, and is the stronger
+differentiator anyway -- in a defence context an impulsive event is
+*information*, and a system that silently deletes it has degraded the operator's
+situational awareness while appearing to improve the audio.
+
+**Reported honestly as:** single-microphone system, with two-microphone
+operation validated in simulation only. Do not imply a live two-mic demo.
+
+**Reversed if:** a single 2-channel interface (USB codec, ReSpeaker, miniDSP
+UMA-8) arrives with enough time to rehearse a demo -- not merely to train.

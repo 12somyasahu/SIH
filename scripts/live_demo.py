@@ -40,6 +40,17 @@ def list_devices():
 def run_file(sess: StreamingSession, path: str, out: str | None, sr: int):
     import soundfile as sf
 
+    # soundfile reports a missing file as a bare "System error", which sends you
+    # looking for a codec problem instead of a typo.
+    p = Path(path)
+    if not p.exists():
+        raise SystemExit(
+            f"no such file: {p}\n"
+            f"  (cwd: {Path.cwd()})\n"
+            "  try one of the synthetic clips, e.g.\n"
+            "  python scripts/live_demo.py --ckpt <ckpt> --file data/synthetic/clean/speech/utt0000.wav"
+        )
+
     x, file_sr = sf.read(path, dtype="float32", always_2d=True)
     if file_sr != sr:
         from scipy.signal import resample_poly

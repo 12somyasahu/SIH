@@ -24,6 +24,23 @@ def line(status: str, name: str, detail: str = "") -> None:
     print(f"[{status}] {name:28s} {detail}")
 
 
+
+def _strip_api(name: str) -> str:
+    """Drop the ', <API>' suffix Windows appends, so the same physical device
+    enumerated under MME / DirectSound / WASAPI / WDM-KS collapses to one entry."""
+    return name.split(",")[0].strip()
+
+
+# Windows virtual / router endpoints that are not physical capture hardware.
+_VIRTUAL = ("sound mapper", "primary sound", "pc speaker", "stereo mix",
+            "what u hear", "wave out mix", "loopback")
+
+
+def _is_virtual(name: str) -> bool:
+    n = name.lower()
+    return any(v in n for v in _VIRTUAL)
+
+
 def main() -> int:
     print(f"python {sys.version.split()[0]}  |  {platform.system()} {platform.machine()}")
     print(f"executable: {sys.executable}\n")
@@ -87,14 +104,25 @@ def main() -> int:
         import sounddevice as sd
 
         ins = [d for d in sd.query_devices() if d["max_input_channels"] > 0]
-        line(OK if ins else WARN, "input devices", f"{len(ins)} found")
-        if ins:
-            multi = [d for d in ins if d["max_input_channels"] >= 2]
-            line(
-                OK if multi else WARN,
-                "2-channel input",
-                f"{len(multi)} device(s)" if multi else "none -- two-mic track not testable here",
-            )
+        # Windows enumerates the SAME physical microphone once per audio API
+        # (MME / DirectSound / WASAPI / WDM-KS). Counting raw entries reported
+        # "8 two-channel devices" on a laptop with exactly one built-in mic --
+        # a false green on the question that decides the two-mic track.
+        physical = {_strip_api(d["name"]) for d in ins}
+        real = {n for n in physical if not _is_virtual(n)}
+        line(OK if real else WARN, "input devices",
+             f"~{len(real)} physical ({len(ins)} API entries, {len(physical) - len(real)} virtual)")
+        for n in sorted(real):
+            line(OK, "  device", n)
+
+        multi = {_strip_api(d["name"]) for d in ins if d["max_input_channels"] >= 2}
+        multi = {n for n in multi if not _is_virtual(n)}
+        if multi:
+            line(WARN, "2-channel input",
+                 f"{len(multi)} REPORT 2ch -- reporting 2ch is NOT evidence of 2 capsules")
+            line(WARN, "  verify", "python scripts/check_mic_array.py")
+        else:
+            line(WARN, "2-channel input", "none -- two-mic track not testable here")
     except Exception as e:
         line(WARN, "audio devices", f"could not query: {e}")
 

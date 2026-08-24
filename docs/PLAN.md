@@ -102,15 +102,18 @@ transient-loss ablation shows a measurable gap in TRS/GATE.
 
 ## Week 3 · 7–13 Sep — two-mic and hardening
 
-- [ ] Two-mic variant (`n_mics: 2`, `mix.ref_prob: 0.8`). The model already supports it.
-- [ ] Score NLMS on the same clips and **demonstrate the speech-leakage failure**:
-      NLMS cancels the talker as leakage rises, the learned model does not. Cleanest
-      "why AI" evidence available, and it is already instrumented.
+- [ ] ⭐ **Event-detection tap** (promoted from optional — see D11). Classify and
+      timestamp suppressed transients off the encoder, surfaced out-of-band. Needs no
+      extra hardware, uses labelled data already in the catalog. In a defence context an
+      impulsive event is *information*; a system that silently deletes it has degraded
+      situational awareness while appearing to improve the audio.
 - [ ] Fine-tune on your own recordings.
-- [ ] Optional if ahead: event-detection tap (classify + timestamp suppressed transients).
-      Genuinely differentiating — in a defence context a gunshot is *information*, and a
-      system that silently deletes it has degraded situational awareness. Cut without
-      regret if behind.
+- [ ] ~~Two-mic variant~~ **CUT** — no simultaneous two-channel capture on the dev
+      laptop (D11, measured). Keep the simulated result: train `n_mics: 2` on the
+      mixer's synthesised reference channels and **demonstrate the speech-leakage
+      failure** — NLMS cancels the talker as leakage rises, the learned model does not.
+      Cleanest "why AI" evidence available, already instrumented. Report it explicitly
+      as simulation-only.
 
 **Gate (13 Sep): hard model freeze.** Anything not converged is cut, not carried.
 
@@ -150,7 +153,7 @@ transient-loss ablation shows a measurable gap in TRS/GATE.
 |---|---|---|
 | PESQ never installs | med | MSVC Build Tools day 1. Fallback: report STOI/SI-SDR + note. Everything else already runs. |
 | Dataset downloads slip | med | Synthetic corpus already unblocks all pipeline work; real data is a catalog swap. |
-| Two-mic scope creep | high | Single-mic must be demo-ready by 6 Sep before two-mic starts. |
+| ~~Two-mic scope creep~~ | resolved | **Cut 25 Aug** — hardware cannot capture two channels at once (D11). Simulation-only result retained. |
 | Overfit to 4 firearms | high | Cadre/NIJ lost. Synthetic blast augmentation (`anc/data/blast.py`) covers the physical parameter space; hold out by firearm type; eval stays on real clips only. |
 | Synthetic-to-real gap | high | Own recordings (week 1) are the only honest check. |
 | Laptop thermal throttling | med | `--max-minutes`; budget runs overnight; ledger survives interruption. |
