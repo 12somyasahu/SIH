@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# data and outputs: large, regenerable, or licence-encumbered
+data/raw/
+data/synthetic/
+data/manifests/*.json
+artifacts/
+*.onnx
+*.pt
+*.wav
+*.flac
+
+# keep the frozen eval specs -- they ARE the experiment, and they are tiny
+!data/manifests/eval_*.jsonl

@@ -1,0 +1,866 @@
+<title>SIH26052 ANC Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+:root{
+  --ground:#F4F7F6;
+  --surface:#FFFFFF;
+  --surface-2:#EDF2F1;
+  --ink:#101E1C;
+  --ink-2:#3C4E4A;
+  --ink-3:#6B7C78;
+  --rule:#D5DEDB;
+  --rule-2:#E7EDEB;
+  --accent:#0B6A6A;
+  --accent-soft:#DCEDEB;
+  --flag:#8F5312;
+  --flag-soft:#F6EBDC;
+  --risk:#95292B;
+  --risk-soft:#F7E5E4;
+
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+
+  --maxw:74ch;
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A1211;
+    --surface:#111C1A;
+    --surface-2:#162422;
+    --ink:#E4EDEA;
+    --ink-2:#B2C3BF;
+    --ink-3:#7D908C;
+    --rule:#243430;
+    --rule-2:#1B2926;
+    --accent:#48BFB4;
+    --accent-soft:#12302E;
+    --flag:#D79A55;
+    --flag-soft:#2B2317;
+    --risk:#E08078;
+    --risk-soft:#2E1A19;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A1211;
+  --surface:#111C1A;
+  --surface-2:#162422;
+  --ink:#E4EDEA;
+  --ink-2:#B2C3BF;
+  --ink-3:#7D908C;
+  --rule:#243430;
+  --rule-2:#1B2926;
+  --accent:#48BFB4;
+  --accent-soft:#12302E;
+  --flag:#D79A55;
+  --flag-soft:#2B2317;
+  --risk:#E08078;
+  --risk-soft:#2E1A19;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- masthead ---------- */
+.masthead{
+  border-bottom:1px solid var(--rule);
+  background:var(--surface);
+}
+.masthead-inner{
+  max-width:1180px;margin:0 auto;padding:2.6rem 1.5rem 2rem;
+  display:flex;flex-direction:column;gap:1.1rem;
+}
+.kicker{
+  font-family:var(--f-mono);font-size:.7rem;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+}
+h1{
+  font-family:var(--f-display);font-weight:700;font-size:clamp(2rem,4.6vw,3.1rem);
+  line-height:1.06;letter-spacing:-.022em;margin:0;text-wrap:balance;max-width:20ch;
+}
+.standfirst{
+  font-size:1.08rem;color:var(--ink-2);margin:0;max-width:62ch;
+}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.chip{
+  font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--rule);border-radius:2px;
+  padding:.28rem .5rem;background:var(--surface-2);
+}
+
+/* ---------- shell ---------- */
+.shell{
+  max-width:1180px;margin:0 auto;padding:0 1.5rem 5rem;
+  display:grid;grid-template-columns:1fr;gap:2.5rem;
+}
+@media(min-width:1080px){
+  .shell{grid-template-columns:190px minmax(0,1fr);gap:3.5rem;align-items:start}
+}
+
+/* ---------- toc ---------- */
+.toc{padding-top:2.5rem}
+.toc-inner{position:sticky;top:1.5rem}
+.toc h2{
+  font-family:var(--f-mono);font-size:.68rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-3);margin:0 0 .8rem;
+}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
+.toc a{
+  display:block;font-family:var(--f-display);font-size:.83rem;font-weight:500;
+  color:var(--ink-2);text-decoration:none;padding:.32rem 0 .32rem .7rem;
+  border-left:2px solid var(--rule);line-height:1.3;
+}
+.toc a:hover,.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent)}
+.toc-num{font-family:var(--f-mono);font-size:.7rem;color:var(--ink-3);margin-right:.45rem}
+@media(max-width:1079px){
+  .toc{padding-top:2rem}
+  .toc-inner{position:static}
+  .toc ol{flex-direction:row;flex-wrap:wrap;gap:.4rem}
+  .toc a{border-left:none;border:1px solid var(--rule);border-radius:2px;padding:.35rem .6rem;background:var(--surface)}
+}
+
+/* ---------- main ---------- */
+main{padding-top:2.5rem;min-width:0}
+section{margin-bottom:3.6rem;scroll-margin-top:1.5rem}
+.sec-head{
+  display:flex;align-items:baseline;gap:.75rem;
+  border-top:2px solid var(--ink);padding-top:.7rem;margin-bottom:1.4rem;
+}
+.sec-num{
+  font-family:var(--f-mono);font-size:.78rem;font-weight:600;color:var(--accent);
+  letter-spacing:.06em;flex:none;
+}
+h2.sec-title{
+  font-family:var(--f-display);font-weight:700;font-size:clamp(1.35rem,2.6vw,1.8rem);
+  line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance;
+}
+h3{
+  font-family:var(--f-display);font-weight:600;font-size:1.12rem;letter-spacing:-.008em;
+  margin:2.2rem 0 .6rem;line-height:1.25;text-wrap:balance;
+}
+h4{
+  font-family:var(--f-mono);font-weight:600;font-size:.74rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);margin:1.7rem 0 .5rem;
+}
+p{margin:0 0 1rem;max-width:var(--maxw)}
+ul,ol.body-list{margin:0 0 1.1rem;padding-left:1.15rem;max-width:var(--maxw)}
+li{margin-bottom:.42rem}
+li::marker{color:var(--ink-3)}
+strong{font-weight:600;color:var(--ink)}
+a{color:var(--accent);text-underline-offset:2px;text-decoration-thickness:1px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{
+  font-family:var(--f-mono);font-size:.85em;background:var(--surface-2);
+  border:1px solid var(--rule-2);border-radius:2px;padding:.06em .3em;
+}
+
+/* ---------- tables ---------- */
+.tbl-wrap{
+  overflow-x:auto;margin:1.2rem 0 .6rem;
+  border:1px solid var(--rule);background:var(--surface);
+}
+table{border-collapse:collapse;width:100%;min-width:640px;font-family:var(--f-mono);font-size:.78rem}
+caption{
+  caption-side:top;text-align:left;font-family:var(--f-mono);font-size:.7rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+  padding:.7rem .85rem .5rem;border-bottom:1px solid var(--rule-2);
+}
+th{
+  text-align:left;font-weight:600;color:var(--ink);background:var(--surface-2);
+  padding:.55rem .7rem;border-bottom:1px solid var(--rule);white-space:nowrap;
+  font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;
+}
+td{
+  padding:.5rem .7rem;border-bottom:1px solid var(--rule-2);color:var(--ink-2);
+  vertical-align:top;font-variant-numeric:tabular-nums;
+}
+tbody tr:last-child td{border-bottom:none}
+td.name{color:var(--ink);font-weight:500;white-space:nowrap}
+td.num{text-align:right}
+.tnote{font-size:.78rem;color:var(--ink-3);max-width:var(--maxw);margin:.2rem 0 1.4rem}
+
+/* ---------- callouts ---------- */
+.callout{
+  border-left:3px solid var(--accent);background:var(--surface);
+  padding:.9rem 1.1rem;margin:1.3rem 0;max-width:var(--maxw);
+  border-top:1px solid var(--rule-2);border-right:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);
+}
+.callout p:last-child{margin-bottom:0}
+.callout .co-label{
+  display:block;font-family:var(--f-mono);font-size:.66rem;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;
+}
+.callout.conflict{border-left-color:var(--flag);background:var(--flag-soft)}
+.callout.conflict .co-label{color:var(--flag)}
+.callout.risk{border-left-color:var(--risk);background:var(--risk-soft)}
+.callout.risk .co-label{color:var(--risk)}
+
+/* ---------- verification chips ---------- */
+.v{
+  font-family:var(--f-mono);font-size:.62rem;font-weight:600;letter-spacing:.06em;
+  padding:.1em .38em;border-radius:2px;white-space:nowrap;
+}
+.v-p{background:var(--accent-soft);color:var(--accent)}
+.v-s{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--rule)}
+.v-u{background:var(--flag-soft);color:var(--flag)}
+
+/* ---------- plan grid ---------- */
+.phases{display:grid;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:1.4rem 0}
+@media(min-width:760px){.phases{grid-template-columns:repeat(2,1fr)}}
+.phase{background:var(--surface);padding:1.1rem 1.2rem}
+.phase-days{
+  font-family:var(--f-mono);font-size:.68rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.3rem;
+}
+.phase h4{margin:0 0 .5rem;font-family:var(--f-display);font-size:1rem;
+  letter-spacing:-.005em;text-transform:none;color:var(--ink);font-weight:600}
+.phase ul{margin:0;padding-left:1.05rem;font-size:.92rem}
+.phase li{margin-bottom:.3rem}
+.gate{
+  margin-top:.7rem;padding-top:.6rem;border-top:1px dashed var(--rule);
+  font-family:var(--f-mono);font-size:.7rem;color:var(--ink-3);line-height:1.5;
+}
+.gate b{color:var(--flag);font-weight:600}
+
+/* ---------- stack summary ---------- */
+.stack{border:1px solid var(--rule);background:var(--surface);margin:1.4rem 0}
+.stack-row{display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--rule-2);padding:.85rem 1.1rem}
+@media(min-width:640px){.stack-row{grid-template-columns:120px minmax(0,1fr);gap:1rem;align-items:baseline}}
+.stack-row:last-child{border-bottom:none}
+.stack-k{
+  font-family:var(--f-mono);font-size:.68rem;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.stack-v{font-size:.95rem;color:var(--ink-2)}
+.stack-v b{color:var(--ink)}
+
+/* ---------- sources ---------- */
+.sources{font-size:.84rem}
+.sources ol{padding-left:1.4rem;max-width:none;column-gap:2.5rem}
+@media(min-width:900px){.sources ol{columns:2}}
+.sources li{margin-bottom:.5rem;break-inside:avoid;color:var(--ink-3)}
+.sources a{word-break:break-word}
+
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;margin:1rem 0 1.4rem;font-size:.82rem;color:var(--ink-3);max-width:var(--maxw)}
+.legend span.item{display:inline-flex;align-items:baseline;gap:.35rem}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="kicker">SIH26052 &middot; DRDO / IDEX &middot; Technical research brief</div>
+    <h1>Adaptive noise cancellation for defence speech comms</h1>
+    <p class="standfirst">State of the art in real-time speech enhancement, the datasets that actually contain gunfire and rotor wash, why impulsive noise breaks both classical ANC and SI-SNR-trained networks, and what fits on a Jetson AGX Orin inside 28 days.</p>
+    <div class="chips">
+      <span class="chip">Compiled 24 Aug 2026</span>
+      <span class="chip">Sources weighted 2024&rarr;2026</span>
+      <span class="chip">Target: Jetson AGX Orin</span>
+      <span class="chip">Timeline: 28 days</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-inner">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#s0"><span class="toc-num">00</span>How to read this</a></li>
+        <li><a href="#s1"><span class="toc-num">01</span>Models</a></li>
+        <li><a href="#s2"><span class="toc-num">02</span>Datasets</a></li>
+        <li><a href="#s3"><span class="toc-num">03</span>Impulsive noise</a></li>
+        <li><a href="#s4"><span class="toc-num">04</span>Edge deployment</a></li>
+        <li><a href="#s5"><span class="toc-num">05</span>Prior art &amp; gaps</a></li>
+        <li><a href="#s6"><span class="toc-num">06</span>Mics &amp; repos</a></li>
+        <li><a href="#s7"><span class="toc-num">07</span>Recommended stack</a></li>
+        <li><a href="#src"><span class="toc-num">&mdash;</span>Sources</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main>
+
+  <!-- ================= 00 ================= -->
+  <section id="s0">
+    <div class="sec-head"><span class="sec-num">00</span><h2 class="sec-title">How to read this, and what I did not verify</h2></div>
+
+    <p>Every quantitative claim below carries a confidence marker. I read primary sources where they were machine-readable; several arXiv PDFs and the DRDO journal PDF would not extract, so a handful of numbers come from secondary summaries of those papers and are marked accordingly. Treat anything not marked <span class="v v-p">P</span> as something to re-check before it goes into a slide deck a DRDO scientist will read.</p>
+
+    <div class="legend">
+      <span class="item"><span class="v v-p">P</span> Read from the primary source (paper, repo, or dataset page).</span>
+      <span class="item"><span class="v v-s">S</span> Secondary &mdash; a summary or a third-party comparison table.</span>
+      <span class="item"><span class="v v-u">?</span> Unverified or contested; flagged in a conflict box.</span>
+    </div>
+
+    <p>One terminology point to settle before you write your abstract, because judges will press on it. <strong>Adaptive</strong> noise cancellation (Widrow-style: a reference mic, an adaptive filter, subtraction in the signal domain) and <strong>active</strong> noise control (emitting an anti-noise waveform through a speaker so the sound physically cancels at the ear) are different problems sharing a three-letter acronym. Almost everything in the modern deep-learning literature that will help you is filed under <em>speech enhancement</em> or <em>deep noise suppression</em>, not under &ldquo;ANC.&rdquo; A separate, smaller literature &mdash; Deep ANC, generative fixed-filter ANC, the Mamba-masking active speech cancellation work &mdash; addresses true active control. SIH26052's framing (defence speech communication, intelligibility, a reference mic) is the adaptive/enhancement problem. Say so explicitly in your submission; it demonstrates you read the field rather than the acronym.</p>
+  </section>
+
+  <!-- ================= 01 ================= -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Models: what is actually state of the art for real-time enhancement</h2></div>
+
+    <p>The field has bifurcated hard since 2023. One branch chases benchmark PESQ with 2M-parameter transformer and SSM models at 60+ GFLOPs; the other chases deployability and has driven parameter counts down by three orders of magnitude with surprisingly small quality loss. For a fielded defence radio on an embedded target, <strong>the second branch is where your model comes from</strong> &mdash; the first branch is where your teacher model for distillation comes from.</p>
+
+    <h3>1.1 The classical baselines you asked about</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Established architectures &mdash; DNS Challenge test set (no reverb) unless noted</caption>
+        <thead><tr><th>Model</th><th class="num">Params</th><th class="num">Complexity</th><th>Causal</th><th class="num">WB-PESQ</th><th class="num">STOI</th><th class="num">SI-SDR</th><th>Conf.</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Conv-TasNet</td><td class="num">5.08 M</td><td class="num">&mdash;</td><td>optional</td><td class="num">2.750</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">DCCRN-E</td><td class="num">3.7 M</td><td class="num">11.30 GMAC</td><td>40 ms LA</td><td class="num">3.077</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">FullSubNet+</td><td class="num">8.67 M</td><td class="num">30.06 GMAC</td><td>non-causal</td><td class="num">3.177</td><td class="num">93.64 %</td><td class="num">16.44 dB</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">DEMUCS / Denoiser</td><td class="num">33.5 M</td><td class="num">&mdash;</td><td>causal</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">DeepFilterNet3</td><td class="num">~2 M <span class="v v-u">?</span></td><td class="num">~0.36 GMAC <span class="v v-u">?</span></td><td>40 ms total</td><td class="num">3.17 (VB-DMD)</td><td class="num">0.944</td><td class="num">&mdash;</td><td><span class="v v-p">P</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Conv-TasNet / DCCRN / FullSubNet+ rows are the comparison table reproduced in the FullSubNet+ paper, i.e. third-party reimplementations, not author-reported numbers. DeepFilterNet3 PESQ/STOI are on VoiceBank+DEMAND, a different and much easier set &mdash; do not read it against the DNS column.</p>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; DeepFilterNet3 footprint</span>
+      <p>The DeepFilterNet3 paper reports RTF 0.19 on a single-threaded Intel i5-8250U and 40 ms overall latency (2 frames of lookahead on a 10 ms hop at 48 kHz), but <strong>does not restate parameter count or MACs</strong>. Third-party writeups quote &ldquo;~2M / 0.36 GMAC,&rdquo; which are the <em>DeepFilterNet2</em> figures. Separately, several sources attribute RTF 0.19 to DeepFilterNet1 instead. The one number unambiguously belonging to DFN2 is <strong>RTF 0.42 on a Raspberry Pi 4</strong>. Pull the real DFN3 count from the Rikorose/DeepFilterNet repo before citing it.</p>
+    </div>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; FullSubNet+ reverb rows</span>
+      <p>FullSubNet+ is reported at STOI 93.64 % on the DNS <em>no-reverb</em> set and 96.67 % on the <em>with-reverb</em> set. That is not reverb improving intelligibility; the two DNS subsets have different speakers, SNR draws and clean references, and are not comparable to each other. Anyone quoting them side by side is quoting them wrong.</p>
+    </div>
+
+    <h3>1.2 Mamba / SSM and transformer-lite (2024&ndash;2026)</h3>
+
+    <p>Mamba arrived in speech enhancement in mid-2024 and the causal, streaming variants landed this year. The headline: SSMs give you a <em>fixed-size recurrent state per layer</em>, which is exactly the property you want for frame-by-frame streaming &mdash; unlike attention, cost does not grow with context, and unlike an LSTM the state is large enough to carry real spectral context.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Attention-free and transformer-lite architectures &mdash; VoiceBank+DEMAND</caption>
+        <thead><tr><th>Model</th><th>Venue / date</th><th class="num">Params</th><th class="num">FLOPs</th><th>Causal</th><th class="num">PESQ</th><th>Conf.</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Conformer baseline</td><td>&mdash;</td><td class="num">2.05 M</td><td class="num">74.29 G</td><td>no</td><td class="num">&mdash;</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">SEMamba (adv., Bi)</td><td>SLT 2024</td><td class="num">2.25 M</td><td class="num">65.46 G</td><td>no</td><td class="num">3.55</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">SEMamba + PCS</td><td>SLT 2024</td><td class="num">2.25 M</td><td class="num">65.46 G</td><td>no</td><td class="num">3.69</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">RT-SEMamba (8-layer)</td><td>Interspeech 2026</td><td class="num">n/r</td><td class="num">n/r</td><td><b>yes</b>, 25 ms</td><td class="num">3.32</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">RT-SEMamba (1-layer, KD)</td><td>Interspeech 2026</td><td class="num">n/r</td><td class="num">n/r</td><td><b>yes</b>, 25 ms</td><td class="num">3.18</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">MP-SENet</td><td>Interspeech 2023</td><td class="num">2.26 M</td><td class="num">&mdash;</td><td>no</td><td class="num">3.60</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">TF-Locoformer</td><td>Sep 2024</td><td class="num">2.04 M</td><td class="num">62.41 G</td><td>no</td><td class="num">3.63</td><td><span class="v v-s">S</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">&ldquo;n/r&rdquo; = not reported in the abstract; the RT-SEMamba full text was not retrievable. TF-Locoformer also reports PESQ 3.69 on DNS 2020. FLOPs are per-utterance on standard VB-DMD clips and are <em>not</em> comparable to the per-second MMACs in table 1.3.</p>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; SEMamba's 3.69</span>
+      <p>SEMamba's headline &ldquo;new state of the art, PESQ 3.69&rdquo; is achieved <strong>with Perceptual Contrast Stretching</strong>, a spectral pre/post-processing step applied outside the model. Without PCS the number is 3.55. PCS is known to inflate PESQ more than it improves listening quality and is contested as a fair comparison. Quote 3.55 as the architecture's result &mdash; which also puts SEMamba honestly <em>below</em> TF-Locoformer (3.63) and MP-SENet (3.60), the opposite of what the abstract implies.</p>
+    </div>
+
+    <p>The RT-SEMamba result is the most operationally relevant item in this table for you: a <strong>fully causal</strong> TF-Mamba at 25 ms algorithmic latency reaching PESQ 3.32, and a 1-layer student distilled from it reaching 3.18 at 2.75&times; the teacher's speed. That is a causal model at 25 ms beating most 2021-era non-causal models. It is also brand new (August 2026), so there is no mature reference implementation and no ONNX path &mdash; a research bet, not a 28-day bet.</p>
+
+    <h3>1.3 The efficiency frontier &mdash; this is where your deployed model lives</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Ultra-lightweight streaming models &mdash; VoiceBank/VCTK+DEMAND, 16 kHz</caption>
+        <thead><tr><th>Model</th><th class="num">Params</th><th class="num">MACs/s</th><th class="num">RTF</th><th class="num">PESQ</th><th class="num">STOI</th><th class="num">SI-SNR</th><th>Licence</th><th>Conf.</th></tr></thead>
+        <tbody>
+          <tr><td class="name">FastEnhancer-Tiny</td><td class="num">22 K</td><td class="num">60 M</td><td class="num">0.0058</td><td class="num">2.98</td><td class="num">0.938</td><td class="num">&mdash;</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">GTCRN</td><td class="num">48.2 K</td><td class="num">33 M</td><td class="num">0.07</td><td class="num">2.87</td><td class="num">0.940</td><td class="num">18.83 dB</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">FSPEN</td><td class="num">79 K</td><td class="num">89 M</td><td class="num">&mdash;</td><td class="num">2.97</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>ICASSP 24</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">FastEnhancer-Base</td><td class="num">91 K</td><td class="num">262 M</td><td class="num">0.0110</td><td class="num">~3.1</td><td class="num">~0.944</td><td class="num">&mdash;</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">LiSenNet</td><td class="num">n/r</td><td class="num">56 M</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>&mdash;</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">FastEnhancer-Small</td><td class="num">194 K</td><td class="num">664 M</td><td class="num">0.0189</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">FastEnhancer-Medium</td><td class="num">492 K</td><td class="num">2.9 G</td><td class="num">0.0386</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">FastEnhancer-Large</td><td class="num">1.105 M</td><td class="num">12 G</td><td class="num">0.1052</td><td class="num">3.26</td><td class="num">0.952</td><td class="num">&mdash;</td><td>MIT</td><td><span class="v v-p">P</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">RTFs are not comparable across rows: FastEnhancer measured on an Apple M5 CPU, GTCRN on an Intel i5-12400 @ 2.5 GHz, both single-threaded streaming. FastEnhancer PESQ spans 2.98&ndash;3.26 across its five sizes; intermediate per-size values were not all published. FastEnhancer-Large reaches DNSMOS P.808 3.53 on VB-DMD; FastEnhancer-Base reaches 3.92 on the DNS-Challenge set.</p>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; GTCRN's own numbers moved</span>
+      <p>The GTCRN paper reports <strong>23.7 K parameters and 39.6 MMACs/s</strong>. The maintained repository reports <strong>48.2 K parameters and 33.0 MMACs/s</strong> &mdash; parameters roughly doubled, complexity fell. The repo figures match the released checkpoints. A third source rounds these to &ldquo;50 K params, 0.03 G MACs,&rdquo; consistent with the repo. Cite the repo, and if you tabulate GTCRN against paper-reported competitors, state which convention you used.</p>
+    </div>
+
+    <p>Read the FastEnhancer ladder as the cost curve you will trade along: <strong>50&times; more compute (Tiny &rarr; Large) buys 0.28 PESQ and 0.014 STOI</strong>. On a target with as much headroom as an AGX Orin, that argues for sitting mid-ladder rather than at the bottom &mdash; Small or Medium, not Tiny. Note the corollary for your pitch, though: the entire useful range of this task fits in ~1 M parameters and ~12 GMAC/s. An AGX Orin is enormously overspecified for a single stream of speech enhancement. Say so, and then spend the surplus on something real (multi-channel, a parallel event detector, on-device ASR) rather than pretending the denoiser needs it.</p>
+
+    <h3>1.4 Training and inference footprint</h3>
+
+    <div class="callout risk">
+      <span class="co-label">Low confidence &mdash; treat as sizing estimates</span>
+      <p>Almost none of these papers report VRAM. The figures below are derived from parameter counts, the batch/segment settings in the released configs, and activation-memory scaling &mdash; <strong>not measured</strong>. Verify by running one epoch before you commit to a GPU rental budget.</p>
+    </div>
+
+    <ul>
+      <li><strong>Ultra-light models (GTCRN, FastEnhancer, FSPEN, LiSenNet):</strong> training is data-loader bound, not GPU bound. Batch 16&ndash;32 &times; 2&ndash;4 s segments fits comfortably in <strong>under 6 GB</strong>. A single RTX 3090/4090 or one A100 slice trains these to convergence in roughly 1&ndash;2 days. Inference: single-digit MB of weights, working set dominated by STFT buffers.</li>
+      <li><strong>Mid-size TF models (MP-SENet, TF-Locoformer, SEMamba &mdash; ~2 M params, 60+ GFLOPs/utterance):</strong> the FLOPs are in attention/SSM over long TF sequences, so activation memory dominates. Expect <strong>16&ndash;24 GB</strong> at batch 4&ndash;8 with 2 s segments; these are the models people train on 4&times;A100 for days. This is your <em>teacher</em>, not your deployable.</li>
+      <li><strong>DEMUCS/Denoiser (33.5 M):</strong> weights alone ~134 MB FP32. Waveform-domain with long receptive fields, so batch is memory-hungry &mdash; <strong>~24 GB</strong> for a comfortable batch. Its &ldquo;real-time on a laptop CPU&rdquo; claim was impressive in 2020 and is unremarkable next to a 48 K-parameter model in 2026.</li>
+      <li><strong>FullSubNet+ (8.67 M, 30 GMAC):</strong> the sub-band branch replicates the network across frequency bands, so effective batch is (batch &times; bands). Notoriously heavy to train relative to its parameter count. <strong>~24 GB</strong>, and slow.</li>
+    </ul>
+
+    <p><strong>Practical read for 28 days:</strong> anything in table 1.1 is a baseline to beat and cite, not a thing to train. Anything in table 1.3 you can train from scratch, repeatedly, on one consumer GPU, and still have time to iterate on the loss function &mdash; which, as section 03 argues, is where your actual gains are.</p>
+  </section>
+
+  <!-- ================= 02 ================= -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Datasets: clean speech, and where the gunfire actually lives</h2></div>
+
+    <h3>2.1 Clean speech</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Clean speech corpora</caption>
+        <thead><tr><th>Corpus</th><th class="num">Scale</th><th class="num">SR</th><th>Licence</th><th>Notes for this project</th></tr></thead>
+        <tbody>
+          <tr><td class="name">LibriSpeech</td><td class="num">1000 h</td><td class="num">16 kHz</td><td>CC BY 4.0</td><td>Read speech, clean but acoustically flat; fine as bulk, poor for stressed or shouted speech.</td></tr>
+          <tr><td class="name">VCTK</td><td class="num">110 spk</td><td class="num">48 kHz</td><td>CC BY 4.0 / ODC-By <span class="v v-u">?</span></td><td>Multi-accent, fullband, studio-clean. The standard high-quality oversample.</td></tr>
+          <tr><td class="name">DNS5 clean pool</td><td class="num">827 GB</td><td class="num">48 kHz</td><td>mixed, see below</td><td>LibriVox + PTDB-TUG + Edinburgh-56 + VocalSet + CREMA-D + VoxCeleb2 + VCTK.</td></tr>
+          <tr><td class="name">CREMA-D (inside DNS)</td><td class="num">7 442 clips</td><td class="num">16 kHz</td><td>open, verify</td><td>Emotional / raised-voice speech &mdash; closest public proxy to combat-stressed vocal effort.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; VCTK licence</span>
+      <p>Sources disagree: the DNS-Challenge repo lists VCTK under <strong>ODC-By</strong>; general dataset references list it as <strong>CC BY 4.0</strong>. Both are true of different releases (the older VCTK distribution and VCTK-0.92 respectively). Since ODC-By and CC BY have materially different attribution surfaces for a government transition, check the licence file in the exact tarball you download and record its checksum.</p>
+    </div>
+
+    <div class="callout">
+      <span class="co-label">Gap you can turn into a contribution</span>
+      <p>None of these contain <strong>Indian-accented English or Hindi under vocal stress over a comms channel</strong>, which is what SIH26052 is actually about. Recording even 2&ndash;3 hours of your own team reading operational phraseology at raised vocal effort, through the actual headset, gives you a domain-matched fine-tuning and evaluation set no other team will have. It is the single highest-leverage day of work in the whole 28. Do it in week 1, while training runs.</p>
+    </div>
+
+    <h3>2.2 Noise: general-purpose</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>General noise corpora</caption>
+        <thead><tr><th>Corpus</th><th class="num">Scale</th><th>Licence</th><th>Relevant content</th><th>Transition-safe?</th></tr></thead>
+        <tbody>
+          <tr><td class="name">DNS5 noise pool</td><td class="num">58 GB</td><td>CC BY 4.0 / CC0 / CC BY-SA 3.0</td><td>AudioSet subset, Freesound (CC0 only), DEMAND</td><td><b>Yes</b> &mdash; curated for it</td></tr>
+          <tr><td class="name">MUSAN</td><td class="num">~109 h</td><td>CC BY 4.0 <span class="v v-u">?</span></td><td>~60 h assorted technical / ambient noise, plus music and speech</td><td><b>Yes</b>, verify licence file</td></tr>
+          <tr><td class="name">ESC-50</td><td class="num">2 000 &times; 5 s</td><td><b>CC BY-NC 3.0</b></td><td>helicopter, engine, chainsaw, siren, fireworks (impulsive proxy)</td><td><b>No</b> &mdash; eval only</td></tr>
+          <tr><td class="name">UrbanSound8K</td><td class="num">8 732 &le; 4 s</td><td><b>CC BY-NC 3.0</b></td><td><code>gun_shot</code>, <code>engine_idling</code>, <code>jackhammer</code>, <code>drilling</code></td><td><b>No</b> &mdash; eval only</td></tr>
+          <tr><td class="name">DEMAND</td><td class="num">18 envs</td><td>CC BY-SA 3.0</td><td>multichannel real environments incl. vehicle interiors</td><td>Yes, share-alike applies</td></tr>
+          <tr><td class="name">OpenSLR 26 / 28 (RIRs)</td><td class="num">5.9 GB</td><td>Apache 2.0</td><td>simulated + real room impulse responses</td><td><b>Yes</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>ESC-50 has no gunshot class.</strong> Its impulsive content is <code>fireworks</code>, plus <code>helicopter</code>, <code>engine</code> and <code>chainsaw</code> as rotor and vehicle proxies. UrbanSound8K does have <code>gun_shot</code> (~374 clips), and it is the class most people mean when they cite UrbanSound8K for this problem &mdash; but both corpora are <strong>non-commercial</strong>. For a DRDO/IDEX problem statement with any transition path, NC-licensed data in the <em>training</em> set is a genuine downstream liability. Use them as held-out evaluation only, and say in your report that you did so deliberately. Judges notice this.</p>
+
+    <h3>2.3 Noise: impulsive, military, and rotor</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Impulsive and defence-relevant noise sources</caption>
+        <thead><tr><th>Dataset</th><th class="num">Scale</th><th class="num">SR</th><th>Licence / access</th><th>Content</th><th>Conf.</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Military Audio Dataset (MAD)</td><td class="num">8 075 clips / ~12 h / 1.4 GB</td><td class="num">16 kHz</td><td><b>CC BY 4.0</b>, GitHub + Figshare</td><td>7 classes: gunshot (21.2 %), shelling, vehicle, helicopter, fighter, footsteps, communication</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">Multi-firearm gunshots (Zenodo)</td><td class="num">2 148 files</td><td class="num">44.1 kHz</td><td>Zenodo <code>10.5281/zenodo.7004819</code></td><td>AR-556, Remington 870, .38 S&amp;W, Glock 17; outdoor range, 8&times; UMA-8 8-ch arrays</td><td><span class="v v-p">P</span></td></tr>
+          <tr><td class="name">Gunshot Audio Forensics (Cadre / NIJ)</td><td class="num">~10 000 recordings</td><td class="num">&mdash;</td><td>Free for research, registration; acknowledge NIJ 2016-DN-BX-0183</td><td>20 firearms &times; 20 positions &times; 4 devices, rural Arizona</td><td><span class="v v-s">S</span></td></tr>
+          <tr><td class="name">AudioSet (via DNS)</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>CC BY 4.0 (labels)</td><td>Ontology includes <code>Gunshot</code>, <code>Explosion</code>, <code>Machine gun</code>, <code>Artillery fire</code>, <code>Helicopter</code></td><td><span class="v v-s">S</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout risk">
+      <span class="co-label">Read this before you build on MAD</span>
+      <p>MAD is segmented from <strong>YouTube</strong> military training and documentary video. That means lossy-codec artifacts baked in, aggressive broadcast limiting on many clips (so the transients are <em>already</em> compressed), narration and background music bleeding into clips, and &mdash; critically &mdash; one of its seven classes is <code>communication</code>, i.e. <strong>speech</strong>. Drop MAD wholesale into a noise pool and you will be training a speech enhancer to suppress speech. Filter the <code>communication</code> class out and screen the rest for clipping. Its published baselines (AST-Patch-Mix 91.07 % &plusmn; 0.19; CNN10 89.53 % &plusmn; 0.26 at ~6 % of AST's parameters) are for <em>classification</em> and say nothing about its suitability as denoising material.</p>
+    </div>
+
+    <p>The Zenodo firearm dataset is the better impulsive source for your purposes despite being smaller: uncompressed 44.1 kHz WAV recorded in free field at known distances and orientations, on real microphone arrays, with no broadcast processing. It is also multi-channel, which matters for section 06 &mdash; you can synthesise a genuine primary/reference mic pair from the array geometry rather than faking one.</p>
+
+    <h3>2.4 How the DNS synthetic-mixing pipeline works</h3>
+
+    <p>The <code>microsoft/DNS-Challenge</code> repo (code MIT, docs CC BY 4.0) ships <code>noisyspeech_synthesizer_singleprocess.py</code> driven by <code>noisyspeech_synthesizer.cfg</code>. Per training example:</p>
+
+    <ol class="body-list">
+      <li>Draw a clean utterance from the clean CSV; concatenate segments until the target duration is reached.</li>
+      <li>Optionally convolve with a room impulse response from the RIR set (OpenSLR 26/28). The <em>unreverberated</em> signal is retained as the training target &mdash; this is what teaches denoising without forcing dereverberation.</li>
+      <li>Draw one or more noise clips from the noise CSV; concatenate or loop to match duration.</li>
+      <li>Draw a target SNR uniformly from a configured range (typically &minus;5 to 20 dB in the shipped config) and scale the noise to hit it against the speech's active level.</li>
+      <li>Normalise the mixture to a target level with clipping headroom; write the <code>(clean, noise, noisy)</code> triplet.</li>
+    </ol>
+
+    <p>DNS5 (ICASSP 2023) is fullband 48 kHz throughout, with headset and speakerphone tracks plus a personalised DNS track; its noise and RIR sets are unchanged from DNS4. Total footprint is roughly <strong>1 TB unpacked / 550 GB archived</strong> &mdash; a real logistics constraint for a hackathon team. Pull the noise and RIR sets only (58 GB + 5.9 GB) rather than the 827 GB clean pool, and substitute LibriSpeech for bulk clean speech.</p>
+
+    <div class="callout">
+      <span class="co-label">What you must add to this pipeline</span>
+      <p>The DNS synthesiser mixes noise at a <strong>full-utterance SNR</strong>. That is the correct model for engine hum and completely wrong for gunfire. A gunshot is a sparse event: near-zero energy for 950 ms out of every second, then 100+ dB above the speech for 3 ms. Mixing it at &ldquo;0 dB SNR&rdquo; over a 10 s utterance produces a mixture where either the burst is inaudibly quiet or the utterance is &mdash; never the thing you are trying to model. You need a second injector parameterised by <strong>event rate</strong> (events/second), <strong>peak-to-speech ratio</strong> per event, and onset time, stamping transients into the mixture independently of the stationary-noise SNR draw. Write this. It is roughly 150 lines and it is the technical core of your data contribution.</p>
+    </div>
+  </section>
+
+  <!-- ================= 03 ================= -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Impulsive and non-stationary noise: why the standard recipe fails</h2></div>
+
+    <h3>3.1 Why classical LMS and spectral subtraction lose here</h3>
+
+    <p>This is your problem statement's stated weak point, and it has a clean physical explanation worth putting on a slide:</p>
+
+    <ul>
+      <li><strong>LMS convergence is too slow by orders of magnitude.</strong> An adaptive filter's time constant scales with filter length over step size; practical speech-band filters converge over hundreds of milliseconds to seconds. A muzzle blast has a rise time of roughly <strong>1&ndash;3 ms</strong>. The filter has not begun adapting before the event is over, then spends the following hundreds of milliseconds mis-adapted to an event that no longer exists &mdash; so the burst passes through <em>and</em> the speech immediately after it is degraded.</li>
+      <li><strong>Spectral subtraction's noise estimate rests on a stationarity assumption the transient violates twice.</strong> The noise magnitude estimate is averaged over a 0.5&ndash;2 s window during non-speech frames. A gunshot is not captured by that average (so it is not subtracted), and it <em>corrupts</em> the average for the following window (so the estimate becomes far too large and the subsequent speech is over-subtracted into a hole). The characteristic artifact pair is a burst passing clean through, followed by a second of gated, musical-noise-ridden speech.</li>
+      <li><strong>Transients are broadband and sparse.</strong> The transient-noise literature characterises them by high randomness, high short-time energy and wide frequency spread &mdash; precisely the three properties that defeat both a narrowband adaptive filter and a spectral floor estimator. Notably, sparsity measures such as the Gini index have been used as the fusion criterion for separating transients, because the impulse is sparse in the time-frequency plane while the speech is not.</li>
+    </ul>
+
+    <h3>3.2 SI-SNR is the wrong loss for this problem</h3>
+
+    <p>The strongest evidence comes from the August 2024 comparative study of discriminative noise reduction at low SNR &mdash; the closest published thing to a controlled ablation of your design space, and worth reading in full.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Models compared in arXiv 2408.14582 (Aug 2024)</caption>
+        <thead><tr><th>Model</th><th class="num">Params</th><th class="num">GMACs</th><th>Causality</th></tr></thead>
+        <tbody>
+          <tr><td class="name">CRN</td><td class="num">17.58 M</td><td class="num">2.57</td><td>causal</td></tr>
+          <tr><td class="name">GCRN</td><td class="num">9.77 M</td><td class="num">2.42</td><td>causal</td></tr>
+          <tr><td class="name">DCCRN</td><td class="num">3.67 M</td><td class="num">11.30</td><td>non-causal (40 ms LA)</td></tr>
+          <tr><td class="name">TaylorSENet</td><td class="num">5.45 M</td><td class="num">6.43</td><td>causal</td></tr>
+          <tr><td class="name">FullSubNet+</td><td class="num">8.67 M</td><td class="num">30.06</td><td>non-causal</td></tr>
+          <tr><td class="name">DDAEC</td><td class="num">4.82 M</td><td class="num">18.34</td><td>non-causal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Its findings, training on SNR ranges of [&minus;25, 0] dB (low) and [&minus;5, 30] dB (high) and evaluating in four bands down to [&minus;20, &minus;16] dB: <span class="v v-p">P</span></p>
+
+    <ul>
+      <li><strong>Multi-Scale and Multi-Target losses clearly outperform SI-SDR and joint loss.</strong> This is the headline. Plain SI-SDR is not competitive with multi-resolution / multi-target objectives at low SNR.</li>
+      <li><strong>Direct speech estimation beats indirect</strong> (estimate noise, subtract) consistently.</li>
+      <li><strong>Deep filtering &asymp; complex ratio masking</strong> for direct estimation, but <strong>deep filtering &gt; masking</strong> for indirect estimation.</li>
+      <li>DCCRN won every SNR band, attributed to its non-causal 40 ms lookahead &mdash; a direct statement that <em>lookahead buys more than parameters do</em> at low SNR. Relevant to your latency budget.</li>
+      <li>Median PESQ improvement exceeded 0.7 over [0, &minus;10] dB, then <strong>degraded sharply below &minus;10 dB</strong>.</li>
+    </ul>
+
+    <div class="callout risk">
+      <span class="co-label">The metric trap</span>
+      <p>The same study observes that <strong>SI-SDR <em>improvement</em> rises as input SNR falls while absolute SI-SDR falls</strong>. A team reporting &ldquo;+18 dB SI-SDRi at &minus;15 dB SNR&rdquo; is reporting an artifact of the metric, not a working system. Report absolute values alongside deltas, and always pair with PESQ/STOI and a listening test. Separately, a loss-function survey found the correlation between SI-SNR (and MSE, PMSQE, STOI) and PESQ is <strong>below 0.9</strong>, and that SI-SNR's guiding effect <em>deteriorates as model performance improves</em> &mdash; it stops being informative exactly where you need it.</p>
+    </div>
+
+    <h3>3.3 Why SI-SNR specifically mishandles transients</h3>
+
+    <p>SI-SNR is a single scalar over the whole utterance, dominated by total energy. Two consequences follow directly:</p>
+
+    <ul>
+      <li>A 3 ms burst occupies about 0.03 % of a 10 s utterance's <em>duration</em> but can carry a large share of its <em>energy</em>. The gradient concentrates on a handful of frames, and the optimiser's cheapest solution is to zero those frames &mdash; taking the speech in them with it. You get a clean-sounding output with a hole punched through it wherever a shot was fired: scores well, operationally unacceptable.</li>
+      <li>Conversely, if the burst is quiet relative to the utterance, SI-SNR does not care whether it was removed at all. The model learns almost nothing about transients from most of its training examples.</li>
+    </ul>
+
+    <h3>3.4 What to use instead &mdash; a concrete loss recipe</h3>
+
+    <p>No published loss is designed for gunfire specifically; that is a genuine gap and therefore a genuine contribution. Assemble it from components with independent support:</p>
+
+    <ol class="body-list">
+      <li><strong>Power-law-compressed complex spectral loss</strong> as the base &mdash; magnitude compressed by roughly 0.3, plus a complex/phase-aware term. This is the objective behind most DNS-winning systems and is far better perceptually aligned than raw MSE or SI-SNR.</li>
+      <li><strong>Multi-resolution STFT loss with the window set shifted short.</strong> The standard set is {512, 1024, 2048}; for millisecond-scale transients add {128, 256} and consider dropping 2048. Short windows resolve temporal detail, long windows resolve spectral detail &mdash; you are explicitly buying temporal resolution.</li>
+      <li><strong>A transient-weighted term.</strong> Compute a per-frame weight from the short-time energy derivative (or a simple onset detector) of the <em>noise</em> reference, and up-weight reconstruction loss on the 200 ms following each detected onset. This is where you force the model to preserve speech <em>through</em> an event rather than gating around it. Novel, cheap, directly motivated by 3.3.</li>
+      <li><strong>Deep filtering rather than scalar masking</strong> in the architecture. A per-bin scalar mask cannot reconstruct a harmonic a burst partially masked; a learned multi-frame complex FIR (DeepFilterNet uses 5 taps) looks across neighbouring frames and recovers temporal fine structure. This is the architectural counterpart of the transient loss, and it is exactly why DeepFilterNet's authors justify deep filtering for <em>transient</em> noise at low frequencies.</li>
+      <li><strong>Optional: a metric-based discriminator</strong> (MetricGAN-style) or PESQ-proxy term. Cheap perceptual gains, but it adds training instability you may not want inside 28 days.</li>
+    </ol>
+
+    <div class="callout">
+      <span class="co-label">The differentiator nobody else will pitch</span>
+      <p>In a defence context an impulsive event is often <strong>information</strong>, not noise &mdash; incoming fire, direction, distance. A system that silently deletes it has degraded the operator's situational awareness while appearing to improve the audio. Add a parallel <strong>event-detection tap</strong> off the encoder that classifies and timestamps suppressed transients (gunshot / shelling / rotor onset) and surfaces them out-of-band. You already have labelled data for it (MAD, the Zenodo firearm set), it costs almost nothing on an over-specified Orin, and it converts a denoiser into a system. The muzzle-blast detection literature (INTER-NOISE 2024) is the same signal model run in reverse and gives you a citation.</p>
+    </div>
+  </section>
+
+  <!-- ================= 04 ================= -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Edge deployment on Jetson AGX Orin</h2></div>
+
+    <h3>4.1 The target</h3>
+
+    <p>Jetson AGX Orin 64 GB: 2048-core Ampere GPU with 64 Tensor Cores, 12-core Arm Cortex-A78AE, 64 GB 256-bit LPDDR5 at 204.8 GB/s, dual NVDLA v2.0, configurable 15&ndash;60 W.</p>
+
+    <div class="callout conflict">
+      <span class="co-label">Conflict &mdash; which TOPS number</span>
+      <p>You will see <strong>275 TOPS</strong>, <strong>170 sparse INT8 TOPS</strong>, and <strong>5.3 FP32 TFLOPS</strong> quoted for the same module. They are not contradictory, just different scopes: 275 aggregates GPU + both DLAs + PVA at INT8 with sparsity; 170 is the GPU tensor path alone under the same assumptions; 5.3 TFLOPS is dense FP32 CUDA. <strong>None of them is the relevant number for you.</strong> A 48 K-parameter streaming model called once per 16 ms frame is latency-bound on kernel launch and memory transfer, not throughput-bound on TOPS. Quoting 275 TOPS and then reporting a 2 ms per-frame latency invites the obvious question. Frame it correctly: the Orin is chosen for headroom, I/O, and the ability to run enhancement, detection and ASR concurrently &mdash; not because the denoiser needs it.</p>
+    </div>
+
+    <h3>4.2 The single most important deployment finding</h3>
+
+    <div class="callout risk">
+      <span class="co-label">TensorRT was slower than ONNX Runtime on CPU</span>
+      <p>The TRT-SE reference project measured per-frame streaming latency for a DPCRN speech enhancement model: <strong>ONNX Runtime on CPU &mdash; 1.0 ms. TensorRT on CUDA (RTX 4080 Laptop) &mdash; 2.2 ms.</strong> TensorRT lost because host&harr;device transfer overhead dominates when the engine is invoked once per single frame. The author's own conclusion: GPU deployment is worth it only &ldquo;when the model's inference speed on the CPU becomes the bottleneck.&rdquo;</p>
+      <p>For a model in the 20 K&ndash;500 K parameter class this is decisive, and it directly contradicts the &ldquo;INT8 TensorRT gives 4&times; speedup&rdquo; figures you will find everywhere &mdash; those come from <em>vision</em> benchmarks (YOLO at batch &ge; 1 on full frames), where arithmetic intensity is orders of magnitude higher. Plan for CPU-first deployment on the Orin's A78AE cores, and treat the GPU path as a measured comparison in your report rather than the headline.</p>
+    </div>
+
+    <h3>4.3 Quantization</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Post-training quantization of an RNN-based SE model (Valentini benchmark)</caption>
+        <thead><tr><th>Scheme</th><th class="num">&Delta; PESQ</th><th class="num">&Delta; STOI</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Uniform INT8</td><td class="num">&minus;0.30</td><td class="num">&mdash;</td><td>Unacceptable &mdash; audible</td></tr>
+          <tr><td class="name">Mixed FP16 / INT8 (INT8 recurrent layers only)</td><td class="num">&minus;0.06</td><td class="num">&minus;0.007</td><td><b>Acceptable</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The rule that falls out: <strong>do not quantize a speech enhancement model uniformly to INT8.</strong> A 0.3 PESQ loss erases more than the entire gap between the best and worst model in table 1.3. Quantize recurrent layers to INT8 and keep everything else &mdash; especially encoder/decoder convolutions and any normalisation &mdash; at FP16. On an Orin, honestly, <strong>FP16 alone is the right default</strong>: the model is tiny, you are not memory-constrained at 64 GB, and INT8 buys nothing you need while costing calibration effort and quality.</p>
+
+    <h3>4.4 ONNX &rarr; TensorRT: the pitfalls, in the order you will hit them</h3>
+
+    <ol class="body-list">
+      <li><strong>Convert to an explicitly streaming graph before exporting anything.</strong> RNNs stream naturally; <em>convolutions do not</em>. Every conv layer needs replacing with a cached ring-buffer streaming operator that takes its history as an input tensor. TRT-SE ships exactly this as <code>convolution.py</code> &mdash; start from it rather than writing your own.</li>
+      <li><strong>ONNX has no stateful RNN.</strong> There is no <code>stateful=true</code> for LSTM/GRU nodes (open since ONNX issue #3315). All hidden states and conv caches must be <strong>explicit graph inputs and outputs</strong>, with the host loop carrying them between calls. This also means one state buffer per audio stream &mdash; you cannot share one engine instance across parallel channels without managing state externally.</li>
+      <li><strong>Fix the time dimension to 1</strong> for streaming. Dynamic axes here cost you TensorRT's best kernels and buy nothing. For the offline variant, fix it to your clip length (TRT-SE uses 563 frames &asymp; 9 s).</li>
+      <li><strong>Name every input explicitly in <code>forward()</code>.</strong> Passing lists or dicts of state tensors exports as opaque sequence ops TensorRT will not fuse.</li>
+      <li><strong>STFT and complex arithmetic do not export cleanly.</strong> <code>torch.stft</code>, <code>torch.view_as_complex</code> and complex multiplication are the most common conversion failures in this domain. Either implement the STFT as a <code>conv1d</code> with a frozen DFT-matrix kernel, or keep analysis and synthesis outside the engine on the CPU so it sees only real-valued magnitude/real/imag planes. The latter is simpler and costs almost nothing.</li>
+      <li><strong>Band-split and ERB gather/scatter ops</strong> (GTCRN's ERB module, any sub-band model) often fall back to slow generic kernels or unsupported-op errors. Check the <code>trtexec --verbose</code> layer report for fallbacks before trusting a timing number.</li>
+      <li><strong>Build the engine on the Orin itself</strong>, with the JetPack/TensorRT version you will ship. Engines are not portable across TensorRT versions or GPU architectures &mdash; one built on your laptop's RTX card will not load.</li>
+      <li><strong>INT8 calibration must see streaming-shaped data.</strong> A calibrator fed offline utterances produces activation ranges that do not match single-frame inference. If you go INT8, calibrate on frames drawn from the actual streaming loop.</li>
+      <li><strong>Lock the clocks before you measure.</strong> Set <code>nvpmodel</code> to a fixed power mode and run <code>jetson_clocks</code>. Unlocked DVFS makes Jetson latency measurements essentially non-reproducible, and reviewers will ask.</li>
+    </ol>
+
+    <h3>4.5 Streaming vs batch, and your latency budget</h3>
+
+    <p>Report both, and expect them to disagree widely &mdash; an offline RTF measured on a 10 s clip amortises all the per-call overhead streaming pays every 16 ms. Published streaming RTFs for the models you care about: <strong>GTCRN 0.07</strong> (i5-12400, single thread), <strong>FastEnhancer 0.006&ndash;0.105</strong> across its five sizes (M5 CPU), <strong>DeepFilterNet3 0.19</strong> (i5-8250U single thread), <strong>DeepFilterNet2 0.42</strong> (Raspberry Pi 4). An A78AE core sits between a Pi 4 and a desktop i5, so a reasonable planning assumption for GTCRN-class models on the Orin CPU is <strong>RTF 0.1&ndash;0.25 single-threaded</strong> &mdash; comfortable, with room for several streams.</p>
+
+    <p>Algorithmic latency is the number that actually binds:</p>
+
+    <ul>
+      <li><strong>Window and hop:</strong> a 32 ms window / 16 ms hop STFT costs 32 ms before any lookahead.</li>
+      <li><strong>Lookahead:</strong> DeepFilterNet3 spends 2 frames (20 ms) for 40 ms total. RT-SEMamba reaches PESQ 3.32 under a 25 ms constraint. The low-SNR study found lookahead worth more than parameters &mdash; so spend it if your budget allows.</li>
+      <li><strong>Compute:</strong> at RTF 0.2 with a 16 ms hop, roughly 3 ms per frame.</li>
+      <li><strong>Buffering, codec, radio:</strong> not yours, but in the operator's total. Budget your slice at <strong>&le; 40 ms algorithmic + &le; 10 ms compute</strong> and state it explicitly.</li>
+    </ul>
+  </section>
+
+  <!-- ================= 05 ================= -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Prior art in defence ANC, and where the gaps are</h2></div>
+
+    <h3>5.1 DRDO's own published position &mdash; cite this first</h3>
+
+    <div class="callout">
+      <span class="co-label">Most citable reference for this problem statement</span>
+      <p><strong>Narain, V., Kant, R., &amp; Singh, B. P. (2026). &ldquo;Artificial Intelligence Driven Advances in Noise Cancellation.&rdquo;</strong> <em>Defence Science Journal</em> 76(3), 408&ndash;417. DOI <code>10.14429/dsj.21095</code>. Published 29 April 2026. Authors: Thapar Institute of Engineering &amp; Technology, Patiala, and <strong>DRDO-Defence Electronics Applications Laboratory (DEAL), Dehradun</strong> &mdash; a DRDO communications lab, plausibly the sponsoring establishment for SIH26052.</p>
+      <p>The review compares traditional adaptive filters against ML approaches for military environments. Reported figures: <strong>CRN-based ANC achieving 14.05 dB SNR improvement</strong>; CRN and GAN approaches broadly in the <strong>14&ndash;16 dB SNR gain</strong> range with <strong>PESQ gains exceeding 7 %</strong>. It notes that passive measures (earplugs, barriers) work at high frequencies but fail at the low frequencies dominant in battlefield noise. Keywords: active noise cancellation, adaptive noise cancellation, deep learning, adaptive filtering, speech enhancement. <span class="v v-s">S</span> &mdash; the PDF would not extract; these figures come from the article record and a secondary summary. <strong>Read the full paper before your submission.</strong> It is the clearest available statement of what the customer already believes about this problem, and beating 14.05 dB is a target you can name out loud.</p>
+    </div>
+
+    <h3>5.2 The generalization gap &mdash; the field's honest self-assessment</h3>
+
+    <ul>
+      <li><strong>Mawalim et al., Interspeech 2024 &mdash; &ldquo;Are Recent Deep Learning-Based Speech Enhancement Methods Ready to Confront Real-World Noisy Environments?&rdquo;</strong> Evaluated Denoiser/DEMUCS, DeepFilterNet3 and FullSubNet+ on genuine noisy recordings rather than synthetic mixtures, and found <strong>substantial degradation</strong> &mdash; models reliable under matched synthetic conditions lose markedly on authentic recordings with unseen spectral characteristics. Cite this when you justify collecting real recordings (&sect;2.1) instead of only synthesising.</li>
+      <li><strong>URGENT Challenges (Interspeech 2024, 2025).</strong> The 2025 edition drew 32 submissions on universal SE across distortion types, sampling rates and languages. <strong>The best system was discriminative</strong>; most other competitive entries were hybrid. Some generative and hybrid systems were preferred in <em>subjective</em> evaluation over the top discriminative system, and <strong>purely generative SE models showed language dependency</strong>. For a defence deployment with fixed latency and reliability requirements this is a clear argument for a discriminative model &mdash; generative SE hallucinates plausible speech, which is the wrong failure mode for a comms link.</li>
+    </ul>
+
+    <h3>5.3 Closest analogues in the literature</h3>
+
+    <ul>
+      <li><strong>UAV / rotor noise:</strong> DroFiT &mdash; &ldquo;A Lightweight Band-fused Frequency Attention Toward Real-time UAV Speech Enhancement&rdquo; (arXiv 2509.16945, Sep 2025), and &ldquo;Edge-Deployed Band-Split Rotary Position Encoding Transformer for Ultra-Low-SNR UAV Speech Enhancement&rdquo; (2025). Both target rotor wash at very low SNR on edge hardware &mdash; the closest published match to helicopter and drone noise in your problem statement. <span class="v v-s">S</span> &mdash; neither PDF would extract; get the numbers yourself.</li>
+      <li><strong>Cockpit and ATC:</strong> the HIWIRE corpus (studio utterances with artificially added cockpit noise, non-native speakers) and the <strong>NATO N4 corpus</strong> of native and non-native military communications across NATO languages. DCCRN has been applied to cabin speech denoising. Access to N4 is restricted, but citing it shows you understand the operational evaluation landscape.</li>
+      <li><strong>Muzzle blast:</strong> &ldquo;Denoising by neural network for muzzle blast detection,&rdquo; INTER-NOISE 2024 (arXiv 2508.14919) &mdash; the inverse task, same signal model.</li>
+      <li><strong>True active control (adjacent, different problem):</strong> Deep ANC (Zhang &amp; Wang); &ldquo;Deep Active Speech Cancellation with Mamba-Masking Network&rdquo; (2502.01185); &ldquo;Speech-preserving active noise control in reverberant environments&rdquo; (2604.10979); predictive fixed-filter ANC with CRNNs for dynamic noise; delayless generative fixed-filter ANC with Bayesian filters (IEEE/ACM TASLP 2024). Worth one paragraph of related work to show you distinguished the two problems.</li>
+      <li><strong>Multi-modal / bone conduction:</strong> a live 2024&ndash;2026 thread &mdash; attention-based fusion of bone- and air-conducted speech in the complex domain, DBMIF, and bone-conduction-guided diffusion models. The consistent finding is that <strong>AC+BC fusion has a clear advantage specifically in low-SNR conditions</strong> where the air mic is overwhelmed. For a defence headset that already has a throat or bone mic in the ear-cup this is a strong, physically-motivated design direction &mdash; and it is closer to a second reference channel than to a second speech channel.</li>
+    </ul>
+
+    <h3>5.4 SIH-specific prior art</h3>
+
+    <p>I found no public record of a prior SIH problem statement on ANC for defence speech, and SIH does not publish winning solutions in a searchable form, so competitor analysis is not possible from open sources. (DIAT Pune won SIH-2020 first prize, but on an unrelated Madhya Pradesh state problem statement.) The practical implication: <strong>you are not competing against a documented prior solution, you are competing against the evaluators' expectations</strong> &mdash; and the DSJ review in &sect;5.1 tells you a great deal about those.</p>
+
+    <h4>Open gaps you can legitimately claim</h4>
+    <ul>
+      <li>No public benchmark evaluates speech enhancement under <strong>gunshot or artillery transients at controlled event rates and peak-to-speech ratios</strong>. Everyone reports full-utterance SNR.</li>
+      <li>No standard <strong>impulsive-aware metric</strong> exists. Nobody measures whether speech survived the 200 ms after a burst.</li>
+      <li>Almost no <strong>measured streaming latency for SE on Jetson-class hardware</strong> appears in the literature &mdash; published RTFs are laptop CPUs and a Raspberry Pi.</li>
+      <li><strong>Two-mic neural cancellation with an explicit reference channel</strong> under impulsive noise is thin; most modern work is single-channel, and multi-channel work is beamforming-oriented rather than reference-cancellation-oriented.</li>
+    </ul>
+  </section>
+
+  <!-- ================= 06 ================= -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Microphone constraints and reusable implementations</h2></div>
+
+    <h3>6.1 Primary + reference microphone setup</h3>
+
+    <p>The classical two-mic configuration: a <strong>primary</strong> mic capturing speech plus noise, and a <strong>reference</strong> mic capturing noise with as little speech as possible. The requirements that actually determine whether it works:</p>
+
+    <ul>
+      <li><strong>Sample-synchronous capture is non-negotiable.</strong> Both channels must share a clock &mdash; one ADC, or two ADCs on a common word clock. Two independent USB microphones drift by tens of samples per minute, which destroys the inter-channel coherence the whole method depends on. On the Orin, use the carrier board's I2S codec or a single multi-channel USB interface. This is the failure mode that kills most student two-mic projects.</li>
+      <li><strong>Speech leakage into the reference is the classical killer.</strong> In LMS it causes <em>speech cancellation</em> &mdash; the filter learns to subtract the speaker. It is why classical ANC demands acoustic isolation between the mics. A neural model handles this far more gracefully because it can learn the leakage transfer function rather than assuming it is zero. <strong>Say this explicitly in your pitch:</strong> relaxing the isolation requirement is a concrete, physically-meaningful advantage of the learned approach over LMS, and it is easy to demonstrate side by side.</li>
+      <li><strong>Spacing and geometry.</strong> Keep the geometry fixed and known. Roughly 5&ndash;10 cm spacing gives speech decorrelation between channels while noise stays coherent at the frequencies that matter. On a headset: primary on the boom, reference on the outer shell of the opposite ear-cup.</li>
+      <li><strong>Matched sensitivity.</strong> Match within about &plusmn;1 dB, or calibrate a per-channel gain at startup. Mismatch presents to the model as a fixed spectral bias it will happily overfit to.</li>
+      <li><strong>Front-end clipping is a hard physical limit.</strong> A muzzle blast at the shooter's ear exceeds 140 dB SPL peak. A standard electret capsule and preamp clip well below that, so the transient is <em>already destroyed before the model sees it</em> &mdash; and a clipped transient is broadband, which is worse for the denoiser than the original. No architecture fixes this. Address it in hardware: a low-sensitivity capsule, a 24-bit or better ADC with real headroom, or a dual-gain path with digital crossfade. Putting this in your report signals system-level thinking a pure ML submission will not have.</li>
+      <li><strong>Hardware options:</strong> miniDSP UMA-8 v2 (8-channel circular array &mdash; the same array used to record the Zenodo firearm dataset, so your synthetic and real data share a capture model), ReSpeaker arrays, or any 2-channel synchronous USB codec. Prefer the carrier board's I2S path for lowest latency in the final build.</li>
+    </ul>
+
+    <h3>6.2 Reference implementations worth adapting</h3>
+
+    <div class="tbl-wrap">
+      <table>
+        <caption>Open-source starting points, ranked by usefulness to this project</caption>
+        <thead><tr><th>Repository</th><th>What it gives you</th><th>Licence</th></tr></thead>
+        <tbody>
+          <tr><td class="name">Xiaobin-Rong/gtcrn</td><td>Ultra-light SE model, <b>streaming implementation</b>, ONNX export, pretrained DNS3 and VCTK-DEMAND checkpoints</td><td>MIT</td></tr>
+          <tr><td class="name">Xiaobin-Rong/TRT-SE</td><td><b>The ONNX/TensorRT streaming conversion recipe</b> &mdash; streaming conv operators, state handling, measured latencies</td><td>see repo</td></tr>
+          <tr><td class="name">aask1357/fastenhancer</td><td>Five model sizes, streaming, ONNX Runtime inference, 16 kHz and 48 kHz configs, ICASSP 2026</td><td>MIT</td></tr>
+          <tr><td class="name">k2-fsa/sherpa-onnx</td><td>Production ONNX/TensorRT runtime <b>already shipping GTCRN (16 k) and DeepFilterNet3 (48 k)</b> as streaming denoisers</td><td>Apache 2.0</td></tr>
+          <tr><td class="name">Rikorose/DeepFilterNet</td><td>Deep filtering reference, Rust + Python, LADSPA plugin, embedded-oriented</td><td>MIT / Apache 2.0</td></tr>
+          <tr><td class="name">microsoft/DNS-Challenge</td><td>Data pointers plus the synthesiser you will extend with an impulsive injector</td><td>MIT (code)</td></tr>
+          <tr><td class="name">kaen2891/military_audio_dataset</td><td>MAD dataset and classification baselines (useful for the event-detection tap)</td><td>CC BY 4.0</td></tr>
+          <tr><td class="name">facebookresearch/denoiser</td><td>Causal DEMUCS baseline to benchmark against and cite</td><td>CC BY-NC <span class="v v-u">?</span></td></tr>
+          <tr><td class="name">RoyChao19477/SEMamba</td><td>Mamba SE reference, if you want a strong non-causal teacher for distillation</td><td>see repo</td></tr>
+          <tr><td class="name">merlresearch/tf-locoformer</td><td>Current SOTA transformer-lite; the other teacher candidate</td><td>see repo</td></tr>
+          <tr><td class="name">asteroid / SpeechBrain / ESPnet-SE</td><td>Training frameworks with SE recipes, metrics and dataloaders already written</td><td>MIT / Apache 2.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Licences marked &ldquo;see repo&rdquo; were not confirmed in this pass. Check every one before you build on it &mdash; facebookresearch/denoiser in particular is commonly assumed permissive and may not be.</p>
+  </section>
+
+  <!-- ================= 07 ================= -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Recommended stack and 28-day plan</h2></div>
+
+    <div class="stack">
+      <div class="stack-row"><div class="stack-k">Model</div><div class="stack-v"><b>GTCRN</b> as the deployed backbone (48.2 K params, 33 MMAC/s, MIT, streaming and ONNX already written, already in sherpa-onnx), extended to a <b>two-input variant</b> taking primary and reference channels. Keep <b>FastEnhancer-Small/Medium</b> as the drop-in upgrade if the Orin shows headroom &mdash; same interface, 4&ndash;10&times; the capacity.</div></div>
+      <div class="stack-row"><div class="stack-k">Architecture</div><div class="stack-v"><b>Deep filtering</b> output head (multi-frame complex FIR), not a scalar mask &mdash; &sect;3.4 item 4. Direct speech estimation, not noise-subtract. Causal, with 20 ms lookahead if the latency budget takes it.</div></div>
+      <div class="stack-row"><div class="stack-k">Loss</div><div class="stack-v">Power-law-compressed complex spectral loss + multi-resolution STFT over <b>{128, 256, 512, 1024}</b> + an <b>onset-weighted term</b> on the 200 ms following each transient. <b>Explicitly not plain SI-SNR</b> &mdash; and say why in your report.</div></div>
+      <div class="stack-row"><div class="stack-k">Data</div><div class="stack-v"><b>Train:</b> DNS5 noise + IRs (58 + 5.9 GB) with LibriSpeech/VCTK clean; impulsive layer from MAD (minus the <code>communication</code> class) + the Zenodo multi-firearm set + Cadre/NIJ gunshots. <b>Eval only:</b> ESC-50, UrbanSound8K (NC licences). <b>Plus:</b> 2&ndash;3 h of your own headset recordings of Indian-accented operational speech at raised vocal effort.</div></div>
+      <div class="stack-row"><div class="stack-k">Mixing</div><div class="stack-v">DNS <code>noisyspeech_synthesizer</code> for stationary noise at utterance SNR, <b>extended with an event injector</b> parameterised by event rate, peak-to-speech ratio and onset time. This is your data contribution.</div></div>
+      <div class="stack-row"><div class="stack-k">Metrics</div><div class="stack-v">PESQ, STOI, SI-SDR (<b>absolute and delta</b>), DNSMOS P.808 &mdash; reported <b>split by steady-state vs impulsive condition</b>. Plus a post-transient segmental SNR you define, and Whisper WER as a downstream proxy. Beat the DSJ review's 14.05 dB.</div></div>
+      <div class="stack-row"><div class="stack-k">Deployment</div><div class="stack-v">PyTorch &rarr; streaming graph &rarr; ONNX (explicit state I/O, STFT outside the graph) &rarr; <b>ONNX Runtime on the Orin's A78AE cores</b> as the primary path. TensorRT FP16 built on-device as a measured comparison. <b>FP16, not INT8.</b> Clocks locked via <code>nvpmodel</code> and <code>jetson_clocks</code> for every timing number.</div></div>
+      <div class="stack-row"><div class="stack-k">Bonus scope</div><div class="stack-v">Event-detection tap (gunshot / shelling / rotor) off the encoder, surfacing suppressed transients out-of-band &mdash; &sect;3.4. Cheap, uses data you already have, and turns a denoiser into a situational-awareness system.</div></div>
+    </div>
+
+    <h3>The 28 days</h3>
+
+    <div class="phases">
+      <div class="phase">
+        <span class="phase-days">Days 1&ndash;5</span>
+        <h4>Harness before model</h4>
+        <ul>
+          <li>Evaluation harness first: PESQ / STOI / SI-SDR / DNSMOS, split by noise condition. Nothing else is measurable until this exists.</li>
+          <li>Classical baselines &mdash; NLMS two-mic ANC and spectral subtraction. These are the bar the problem statement says you must beat; measure them properly and keep the artifacts as demo material.</li>
+          <li>Pretrained GTCRN and DeepFilterNet3 through the harness as the DL bar.</li>
+          <li>Pull DNS5 noise + IRs, LibriSpeech, MAD, Zenodo firearms. Register for Cadre/NIJ &mdash; access takes days, so start now.</li>
+          <li><b>Record your own headset data.</b> Do not defer this.</li>
+        </ul>
+        <div class="gate"><b>Gate:</b> baseline numbers in a table by day 5, or cut the two-mic scope.</div>
+      </div>
+
+      <div class="phase">
+        <span class="phase-days">Days 6&ndash;12</span>
+        <h4>Data pipeline and v1</h4>
+        <ul>
+          <li>Screen MAD for clipping; drop the <code>communication</code> class.</li>
+          <li>Build the impulsive event injector on top of the DNS synthesiser.</li>
+          <li>Generate the training mix; hold out a purpose-built impulsive test set at fixed event rates and peak ratios.</li>
+          <li>Train single-channel GTCRN v1 with the compressed-complex + MR-STFT loss.</li>
+          <li>Ablate loss components against plain SI-SNR &mdash; this comparison <em>is</em> your &sect;3 contribution, so run it cleanly.</li>
+        </ul>
+        <div class="gate"><b>Gate:</b> v1 beats both classical baselines on the impulsive test set, and the loss ablation shows a real gap.</div>
+      </div>
+
+      <div class="phase">
+        <span class="phase-days">Days 13&ndash;19</span>
+        <h4>Two-mic and transient loss</h4>
+        <ul>
+          <li>Two-input GTCRN: concatenate reference-channel features at the encoder. Synthesise reference channels from the Zenodo array geometry and from RIR pairs.</li>
+          <li>Add the onset-weighted loss term; ablate it.</li>
+          <li>Fine-tune on your own recorded headset data.</li>
+          <li>Event-detection tap, if the schedule is holding.</li>
+          <li>Demonstrate the speech-leakage advantage over LMS explicitly &mdash; your cleanest &ldquo;why AI&rdquo; slide.</li>
+        </ul>
+        <div class="gate"><b>Gate:</b> day 19 is a hard freeze on model changes. Anything not converged is cut, not carried.</div>
+      </div>
+
+      <div class="phase">
+        <span class="phase-days">Days 20&ndash;24</span>
+        <h4>Orin bring-up</h4>
+        <ul>
+          <li>Streaming graph conversion, starting from TRT-SE's streaming conv operators. STFT out of the graph.</li>
+          <li>ONNX export with explicit state tensors; verify frame-by-frame parity against PyTorch before optimising anything.</li>
+          <li>ONNX Runtime on Orin CPU; measure per-frame latency and streaming RTF with clocks locked.</li>
+          <li>TensorRT FP16 engine built on-device as the comparison. Expect it to lose (&sect;4.2) &mdash; report that honestly, it is a finding.</li>
+          <li>Live two-mic audio loop end to end.</li>
+        </ul>
+        <div class="gate"><b>Gate:</b> day 24 &mdash; live demo runs unattended for 10 minutes without a dropout, or you demo from a pre-recorded loop.</div>
+      </div>
+
+      <div class="phase">
+        <span class="phase-days">Days 25&ndash;28</span>
+        <h4>Hardening and delivery</h4>
+        <ul>
+          <li>Failure-mode testing: clipped input, reference-mic disconnect, silence, pure noise, extreme SNR.</li>
+          <li>Fixed A/B demo material &mdash; the same 30 s clip through classical ANC and through your model, spectrograms side by side, with a gunshot in it.</li>
+          <li>Write-up: latency budget table, licence provenance table, the loss ablation, the TensorRT-vs-CPU finding, the 14.05 dB comparison against the DSJ review.</li>
+          <li>Rehearse the demo on the Orin, on battery, with the actual headset.</li>
+        </ul>
+        <div class="gate"><b>Gate:</b> a rehearsed 5-minute demo that survives one thing going wrong.</div>
+      </div>
+    </div>
+
+    <h4>Principal risks</h4>
+    <ul>
+      <li><strong>Two-mic scope creep.</strong> The synchronous-capture requirement (&sect;6.1) is where hardware projects die. Have a single-channel fallback that is demo-ready by day 12, and only then attempt two-mic.</li>
+      <li><strong>Impulsive data volume.</strong> The permissively-licensed impulsive material is small &mdash; roughly 12 h from MAD before filtering, 2 148 clips from Zenodo. Heavy augmentation (time-stretch, level, RIR, distance modelling) is mandatory, and overfitting to four specific firearms is a real hazard. Hold out <em>by firearm type</em>, not randomly.</li>
+      <li><strong>Generalization gap (&sect;5.2).</strong> Your synthetic scores will overstate real performance. The 2&ndash;3 h of self-recorded data is your only honest check. Budget it.</li>
+      <li><strong>Orin availability.</strong> If the board arrives late, everything in days 20&ndash;24 compresses. Validate the ONNX streaming path on any x86 Linux box in week 2 so only the final port is board-dependent.</li>
+    </ul>
+  </section>
+
+  <!-- ================= sources ================= -->
+  <section id="src" class="sources">
+    <div class="sec-head"><span class="sec-num">&mdash;</span><h2 class="sec-title">Sources</h2></div>
+    <ol>
+      <li><a href="https://arxiv.org/abs/2405.06573">An Investigation of Incorporating Mamba for Speech Enhancement (SEMamba), SLT 2024</a></li>
+      <li><a href="https://arxiv.org/abs/2608.12099">RT-SEMamba: Real-Time Speech Enhancement Mamba via Progressive Knowledge Distillation, Interspeech 2026</a></li>
+      <li><a href="https://github.com/Xiaobin-Rong/gtcrn">GTCRN &mdash; official implementation</a></li>
+      <li><a href="https://github.com/Xiaobin-Rong/TRT-SE">TRT-SE &mdash; streaming SE deployment with ONNX / TensorRT</a></li>
+      <li><a href="https://github.com/aask1357/fastenhancer">FastEnhancer &mdash; speed-optimized streaming neural speech enhancement (ICASSP 2026)</a></li>
+      <li><a href="https://arxiv.org/pdf/2305.08227">DeepFilterNet: Perceptually Motivated Real-Time Speech Enhancement</a></li>
+      <li><a href="https://arxiv.org/pdf/2205.05474">DeepFilterNet2: Towards Real-Time Speech Enhancement on Embedded Devices</a></li>
+      <li><a href="https://arxiv.org/abs/2408.14582">Comparative Analysis of Discriminative Deep Learning-Based Noise Reduction Methods in Low SNR Scenarios</a></li>
+      <li><a href="https://www.isca-archive.org/interspeech_2024/mawalim24_interspeech.pdf">Are Recent Deep Learning-Based Speech Enhancement Methods Ready to Confront Real-World Noisy Environments? Interspeech 2024</a></li>
+      <li><a href="https://arxiv.org/abs/2505.23212">Interspeech 2025 URGENT Speech Enhancement Challenge</a></li>
+      <li><a href="https://arxiv.org/pdf/2506.01611">Lessons Learned from the URGENT 2024 Speech Enhancement Challenge</a></li>
+      <li><a href="https://github.com/microsoft/DNS-Challenge">microsoft/DNS-Challenge &mdash; data, synthesizer, licences</a></li>
+      <li><a href="https://www.microsoft.com/en-us/research/academic-program/deep-noise-suppression-challenge-icassp-2023/">ICASSP 2023 Deep Noise Suppression Challenge (DNS5)</a></li>
+      <li><a href="https://www.nature.com/articles/s41597-024-03511-w">A Military Audio Dataset for Situational Awareness and Surveillance, Scientific Data 2024</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10114508/">A multi-firearm, multi-orientation audio dataset of gunshots, Data in Brief 2023</a></li>
+      <li><a href="https://cadreforensics.com/audio/">Gunshot Audio Forensics Dataset (NIJ 2016-DN-BX-0183)</a></li>
+      <li><a href="http://publicationsdrdo.in/index.php/dsj/article/view/21095">Narain, Kant &amp; Singh &mdash; AI Driven Advances in Noise Cancellation, Defence Science Journal 76(3), 2026</a></li>
+      <li><a href="https://arxiv.org/abs/2210.07692">Accelerating RNN-based Speech Enhancement on a Multi-Core MCU with Mixed FP16-INT8 Post-Training Quantization</a></li>
+      <li><a href="https://www.nvidia.com/content/dam/en-zz/Solutions/gtcf21/jetson-orin/nvidia-jetson-agx-orin-technical-brief.pdf">NVIDIA Jetson AGX Orin Series Technical Brief</a></li>
+      <li><a href="https://github.com/onnx/onnx/issues/3315">ONNX issue #3315 &mdash; no stateful=true for LSTM/GRU</a></li>
+      <li><a href="https://arxiv.org/abs/2408.03440">TF-Locoformer: Transformer with Local Modeling by Convolution</a></li>
+      <li><a href="https://arxiv.org/abs/2305.13686">MP-SENet: Parallel Denoising of Magnitude and Phase Spectra</a></li>
+      <li><a href="https://arxiv.org/pdf/2409.13285">LiSenNet: Lightweight Sub-band and Dual-Path Modeling for Real-Time Speech Enhancement</a></li>
+      <li><a href="https://ieeexplore.ieee.org/document/10446016/">FSPEN: An Ultra-Lightweight Network for Real-Time Speech Enhancement, ICASSP 2024</a></li>
+      <li><a href="https://arxiv.org/pdf/2010.15508">FullSubNet: Full-Band and Sub-Band Fusion Model</a></li>
+      <li><a href="https://www.researchgate.net/publication/359435931_FullSubNet_Channel_Attention_FullSubNet_with_Complex_Spectrograms_for_Speech_Enhancement">FullSubNet+: Channel Attention FullSubNet with Complex Spectrograms</a></li>
+      <li><a href="https://www.isca-archive.org/interspeech_2020/hu20g_interspeech.pdf">DCCRN: Deep Complex Convolution Recurrent Network, Interspeech 2020</a></li>
+      <li><a href="https://github.com/facebookresearch/denoiser">facebookresearch/denoiser &mdash; Real Time Speech Enhancement in the Waveform Domain</a></li>
+      <li><a href="https://arxiv.org/pdf/2509.16945">DroFiT: Lightweight Band-fused Frequency Attention Toward Real-time UAV Speech Enhancement</a></li>
+      <li><a href="https://arxiv.org/pdf/2508.14919">Denoising by neural network for muzzle blast detection, INTER-NOISE 2024</a></li>
+      <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0003682X24000331">Advanced transient noise reduction in speech signals via semi-supervised signal fusion, Applied Acoustics 2024</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12045135/">Attention-Based Fusion for Bone-Conducted and Air-Conducted Speech Enhancement in the Complex Domain</a></li>
+      <li><a href="https://arxiv.org/pdf/2502.01185">Deep Active Speech Cancellation with Mamba-Masking Network</a></li>
+      <li><a href="https://github.com/k2-fsa/sherpa-onnx">k2-fsa/sherpa-onnx &mdash; production streaming denoisers (GTCRN 16k, DeepFilterNet3 48k)</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11820353/">Deep-Learning Framework for Efficient Real-Time Speech Enhancement and Dereverberation</a></li>
+    </ol>
+  </section>
+
+  </main>
+</div>

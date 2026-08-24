@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anc-sih26052"
+version = "0.1.0"
+description = "AI/ML adaptive noise cancellation for defence speech communication (SIH26052)"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "soundfile>=0.12",
+    "torch>=2.2",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "pandas>=2.0",
+    "pystoi>=0.3.3",
+]
+
+[project.optional-dependencies]
+# PESQ is separated because it has no cp312 Windows wheel and needs MSVC C++
+# Build Tools to compile from sdist. PESQ > 2.5 is a stated acceptance target,
+# so this is required for final reporting -- see docs/DATA.md for the install.
+metrics = ["pesq>=0.0.4"]
+deploy = ["onnx>=1.15", "onnxruntime>=1.17"]
+demo = ["sounddevice>=0.4.6"]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["anc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]

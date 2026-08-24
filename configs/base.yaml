@@ -1,0 +1,62 @@
+# Baseline single-microphone configuration.
+#
+# Model size chosen against ONNX Runtime, not PyTorch: measured 1.70 ms/frame
+# (RTF 0.106) on a 16 ms hop, single-threaded laptop CPU. PyTorch eager runs the
+# same graph ~9x slower purely on dispatch overhead, so its RTF is not a useful
+# sizing signal. There is ~10x headroom left -- 707 K params still measured
+# RTF 0.195 -- so capacity can grow in week 3 if the data supports it. The
+# binding constraint is training wall-clock on a 6 GB laptop GPU, not inference.
+
+model:
+  sample_rate: 16000
+  n_fft: 512            # 32 ms window -> 32 ms algorithmic latency, no lookahead
+  hop_length: 256       # 16 ms
+  n_erb: 32
+  df_bins: 96           # ~3.0 kHz; voiced harmonics + transient smearing
+  df_order: 5
+  df_lookahead: 0       # v1 is strictly causal; see docs/DECISIONS.md
+  n_mics: 1
+  conv_ch: 48
+  gru_hidden: 64
+  n_blocks: 2
+  compress_c: 0.3
+  min_gain: 0.05        # gain floor: stops stage 1 hard-gating transients
+
+mix:
+  sample_rate: 16000
+  duration: 4.0
+  snr_db: [-5.0, 20.0]
+  n_bed: [1, 2]
+  event_prob: 0.5       # half of all clips carry impulsive events
+  event_rate_hz: [0.3, 2.5]
+  peak_ratio_db: [-6.0, 30.0]
+  max_events: 12
+  rir_prob: 0.4
+  target: reverberant   # denoise only, no dereverberation
+  ref_prob: 0.0         # raise to ~0.8 together with model.n_mics=2
+  clip_prob: 0.15       # front-end saturation; muzzle blasts clip real preamps
+  clip_percentile: [95.0, 99.9]
+  level_db: [-32.0, -14.0]
+
+train:
+  steps: 60000
+  batch_size: 8
+  accum: 2              # effective batch 16
+  lr: 3.0e-4
+  warmup: 1000
+  amp: true             # fp16 body, fp32 STFT and loss
+  num_workers: 4
+  val_every: 2000
+  ckpt_every: 2000
+  max_minutes: null
+  out_dir: artifacts/runs/base
+  loss:
+    spectral: 1.0
+    mrstft: 0.5
+    transient: 1.0      # set 0.0 for the headline ablation
+    sisnr: 0.0          # reported as a metric, not optimised
+
+data:
+  catalog: data/manifests/catalog.json
+  val_specs: data/manifests/eval_dev.jsonl
+  train_length: 20000

@@ -1,0 +1,43 @@
+# Fast end-to-end smoke config against the synthetic corpus.
+# Runs the whole path -- mixer, model, loss, validation, checkpoint -- in a
+# couple of minutes on CPU or GPU. Use it after any change to catch shape and
+# plumbing bugs before committing an overnight run.
+#
+#   python scripts/make_synthetic_data.py
+#   python scripts/build_manifests.py --synthetic
+#   python scripts/make_evalset.py --catalog data/manifests/catalog_synthetic.json \
+#          --out data/manifests/eval_smoke.jsonl --n 32
+#   python scripts/train.py --config configs/smoke.yaml
+
+model:
+  conv_ch: 32
+  gru_hidden: 48
+  n_blocks: 2
+  n_mics: 1
+
+mix:
+  duration: 2.0
+  event_prob: 0.6
+  rir_prob: 0.3
+  ref_prob: 0.0
+
+train:
+  steps: 60
+  batch_size: 4
+  accum: 1
+  lr: 1.0e-3
+  warmup: 10
+  num_workers: 0        # 0 on Windows for smoke runs: spawn cost dwarfs the work
+  val_every: 30
+  ckpt_every: 60
+  log_every: 10
+  out_dir: artifacts/runs/smoke
+  loss:
+    spectral: 1.0
+    mrstft: 0.5
+    transient: 1.0
+
+data:
+  catalog: data/manifests/catalog_synthetic.json
+  val_specs: data/manifests/eval_smoke.jsonl
+  train_length: 240
